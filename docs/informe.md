@@ -220,7 +220,6 @@ flowchart LR
 | Persistencia | `triage/storage.py` | SQLite, historial y estados |
 | Bandeja | `triage/inbox.py` | Supabase o SQLite local, redacción y estados |
 | Formulario | `intake_app.py` | Envío público, PII redactada y folio |
-| Acceso | `ui/auth.py` | Contraseña de la mesa en Streamlit Secrets |
 | Orquestación | `triage/triage.py` | Redacción, llamada, validación, reintento y fallback |
 | Chat | `triage/chat.py` | Seguimiento con memoria, redacción y fallback |
 | Evaluación | `triage/evaluation.py` | Métricas, matrices y reportes |
@@ -278,7 +277,7 @@ Además se forzó un fallo de Gemini con un modelo inexistente: Groq respondió 
 Completar después de correr:
 
 ```powershell
-.\.venv\Scripts\python.exe -m eval.run_eval --provider gemini --model gemini-3.1-flash-lite --limit 10
+.\.venv\Scripts\python.exe -m eval.run_eval --provider gemini --model gemini-3.5-flash-lite --limit 10
 .\.venv\Scripts\python.exe -m eval.run_eval --provider groq --model qwen/qwen3.8-27b --limit 10
 .\.venv\Scripts\python.exe -m eval.run_eval --provider ollama --model <modelo local> --limit 10
 ```

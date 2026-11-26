@@ -55,8 +55,8 @@ La dirección visual, la paleta y los contrastes están documentados en
 - **Mesa de triage:** **https://triage-bugs-llm.streamlit.app**
 - **Formulario de envío:** **https://triage-reportar.streamlit.app**
 
-La mesa pide la contraseña del equipo. El formulario es público para que
-cualquier persona de otro equipo pueda enviar un reporte sin cuenta.
+La mesa y el formulario son públicos para la demo. Cualquier persona con el
+enlace puede enviar un reporte o abrir la bandeja.
 
 La app se publica desde un repositorio privado y arranca en **Mock offline**.
 La bandeja entrante vive en Supabase y sobrevive a los reinicios. La cola de
@@ -81,8 +81,12 @@ Variables necesarias en Streamlit Secrets:
 ```toml
 SUPABASE_URL = "https://<proyecto>.supabase.co"
 SUPABASE_SERVICE_KEY = "<secret key del servidor>"
-APP_PASSWORD = "<contraseña del equipo>"
 INTAKE_URL = "https://triage-reportar.streamlit.app"
+
+# Opcional para usar un LLM real en vez de mock
+GEMINI_API_KEY = "<key de Google AI Studio>"
+LLM_PROVIDER = "gemini"
+LLM_MODEL = "gemini-3.5-flash-lite"
 ```
 
 La service key nunca llega al navegador. La tabla, los grants y la RLS están
@@ -211,7 +215,7 @@ Desde la terminal:
 .\.venv\Scripts\python.exe -m eval.run_eval --provider mock --model mock
 
 # Un modelo real, primeros 10 casos
-.\.venv\Scripts\python.exe -m eval.run_eval --provider gemini --model gemini-3.1-flash-lite --limit 10
+.\.venv\Scripts\python.exe -m eval.run_eval --provider gemini --model gemini-3.5-flash-lite --limit 10
 
 # Todos los casos
 .\.venv\Scripts\python.exe -m eval.run_eval --provider groq --model qwen/qwen3.8-27b
@@ -262,7 +266,6 @@ triage-bugs-llm/
 ├─ ui/                        # Interfaz de la Mesa
 │  ├─ theme.py                # Tokens, CSS y piezas HTML
 │  ├─ chrome.py               # Barra lateral y navegación
-│  ├─ auth.py                 # Acceso con contraseña
 │  ├─ secrets.py              # Streamlit Secrets a variables de entorno
 │  ├─ components.py           # Ficha, tablas y estados
 │  ├─ state.py                # Estado de sesión

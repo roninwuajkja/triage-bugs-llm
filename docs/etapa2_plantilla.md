@@ -6,7 +6,7 @@
 
 | # | Proveedor | Modelo / versión | Acceso | Requiere key | Notas |
 |---|---|---|---|---|---|
-| A | Google | gemini-3.1-flash-lite | API compatible OpenAI | Sí | Free tier; elegido como primario |
+| A | Google | gemini-3.5-flash-lite | API compatible OpenAI | Sí | Free tier; elegido como primario |
 | B | Groq | qwen/qwen3.8-27b | API compatible OpenAI | Sí | Free tier; fallback y baja latencia |
 | C | OpenRouter | [modelo `:free` vigente] | API compatible OpenAI | Sí | Free con límites; verificar ID |
 | D | Ollama | [modelo local] | API local | No | Privacidad, hardware |
@@ -43,7 +43,7 @@ La corrida completa de B (30 casos) quedó pendiente por límites del free tier;
 Comando:
 
 ```powershell
-.\.venv\Scripts\python.exe -m eval.run_eval --provider gemini --model gemini-3.1-flash-lite
+.\.venv\Scripts\python.exe -m eval.run_eval --provider gemini --model gemini-3.5-flash-lite
 .\.venv\Scripts\python.exe -m eval.run_eval --provider groq --model qwen/qwen3.8-27b
 ```
 

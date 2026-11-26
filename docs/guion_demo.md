@@ -87,7 +87,6 @@ JSON/CSV de resultados, capturas.
 - [ ] App corriendo en local antes de la presentación.
 - [ ] Modo `mock` probado y listo.
 - [ ] Formulario público y bandeja Supabase probados.
-- [ ] Contraseña de la mesa disponible sin mostrarla en pantalla.
 - [ ] Capturas de la app en `docs/screenshots/`.
 - [ ] Resultados de evaluación en `eval/results/`.
 - [ ] Video grabado y subido al portal antes del 7 de diciembre.

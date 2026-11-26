@@ -80,8 +80,8 @@ conversación a 48rem. No se cargan fuentes externas.
 - **Diálogo:** 560px, vidrio oscuro, borde lila tenue, cierre visible.
 - **Formulario público:** página centrada de 780px, sin barra lateral, marca,
   título grande, tarjeta de vidrio y estado de éxito con folio.
-- **Acceso:** pantalla de contraseña con la misma marca, título grande y una
-  tarjeta de vidrio. No muestra la mesa hasta autenticar.
+- **Mesa pública:** sin pantalla de acceso para la demo. La bandeja y la cola
+  quedan visibles para quien tenga el enlace.
 
 ## Componentes
 
@@ -146,8 +146,8 @@ cifra de fichas y el estado de PII salen de la sesión, no se inventan.
 - **Tipografía de sistema:** la app funciona sin red y sin descargar fuentes.
 - **Bandeja compartida en Supabase:** la mesa necesita recibir reportes de otros
   equipos y SQLite local no cruza contenedores.
-- **Formulario como app aparte:** mantiene la mesa con contraseña y deja el
-  envío público, sin exponer la service key ni la navegación interna.
+- **Formulario como app aparte:** separa el envío público de la mesa de
+  triage, sin exponer la service key ni la navegación interna.
 - **Redactar antes de guardar:** el formulario aplica la misma redacción que el
   triage. Supabase solo recibe texto redactado.
 - **Tres reportes de ejemplo:** quedan como modo local cuando no hay bandeja

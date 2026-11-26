@@ -10,7 +10,6 @@ import streamlit as st
 from triage import inbox
 from triage.storage import list_tickets
 
-from .auth import admin_required, logout
 from .state import open_ticket, start_new_ficha
 from .theme import esc
 
@@ -118,13 +117,5 @@ def render_sidebar() -> tuple[str, bool]:
                 key="open_config",
                 width="stretch",
             )
-
-            if admin_required():
-                st.button(
-                    "Salir",
-                    key="side_logout",
-                    on_click=logout,
-                    width="stretch",
-                )
 
     return view, config_clicked

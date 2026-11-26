@@ -2342,60 +2342,6 @@ table.data-table .zero {
   color: var(--ink) !important;
 }
 
-/* Acceso al equipo */
-.auth-shell {
-  max-width: 620px;
-  margin: 8vh auto 1.4rem;
-}
-
-.auth-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 2.4rem;
-}
-
-.auth-eyebrow {
-  margin: 0 0 0.6rem;
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--lilac);
-}
-
-.auth-title {
-  margin: 0;
-  max-width: 18ch;
-  font-size: clamp(2.4rem, 5vw, 3.8rem);
-  font-weight: 520;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-  color: var(--ink);
-}
-
-.auth-deck {
-  max-width: 48ch;
-  margin: 1rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: var(--muted);
-}
-
-.auth-foot {
-  max-width: 46ch;
-  margin: 2rem auto 0;
-  font-family: var(--mono);
-  font-size: 9px;
-  line-height: 1.6;
-  letter-spacing: 0.04em;
-  color: var(--faint);
-}
-
-[data-testid="stMainBlockContainer"]:has(.auth-shell) {
-  max-width: 700px;
-}
-
 [data-testid="stForm"] {
   background: linear-gradient(180deg, rgba(42, 35, 56, 0.48) 0%, rgba(42, 35, 56, 0.28) 100%);
   border: 1px solid var(--line);
@@ -2403,33 +2349,6 @@ table.data-table .zero {
   padding: 1.15rem 1.2rem;
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-}
-
-[class*="st-key-side_logout"] button {
-  width: 100%;
-  justify-content: flex-start;
-  min-height: 30px !important;
-  padding: 0.2rem 0.55rem !important;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  color: var(--faint) !important;
-  font-size: 10.5px !important;
-  box-shadow: none !important;
-}
-
-[class*="st-key-side_logout"] button > div {
-  width: 100%;
-  justify-content: flex-start;
-}
-
-[class*="st-key-side_logout"] button p {
-  text-align: left;
-  color: inherit !important;
-}
-
-[class*="st-key-side_logout"] button:hover {
-  background: rgba(242, 242, 245, 0.05) !important;
-  color: var(--ink) !important;
 }
 
 /* Guía */
