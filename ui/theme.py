@@ -1245,8 +1245,13 @@ div[role="checkbox"]:focus-visible,
 
 [class*="st-key-ficha-detalles"],
 [class*="st-key-queue-detalles"],
-[class*="st-key-queue-acciones"] {
+[class*="st-key-queue-acciones"],
+[class*="st-key-queue-empty"] {
   gap: 0.5rem !important;
+}
+
+[class*="st-key-queue-empty"] [data-testid="stMarkdownContainer"] {
+  margin-bottom: 0 !important;
 }
 
 [class*="st-key-respuesta-sugerida"] {
@@ -2475,6 +2480,10 @@ div[role="dialog"] h2 {
   font-weight: 540 !important;
   letter-spacing: -0.035em !important;
   color: var(--ink) !important;
+}
+
+[data-testid="stDialog"] [data-testid="stVerticalBlock"] {
+  gap: 0.55rem !important;
 }
 
 [data-testid="stDialog"] [data-testid="stDialogBody"] {

@@ -898,22 +898,23 @@ def render_queue() -> None:
         )
 
     if not tickets:
-        st.markdown(
-            empty_panel(
-                "Todavía no hay fichas guardadas.",
-                "La cola se llena cuando triás un reporte y lo guardas desde la Mesa.",
-                [
-                    ("Qué verás", "Fichas con severidad, estado, componente y fecha."),
-                    ("Cómo empieza", "Triar un reporte y presionar Guardar en la cola."),
-                    ("Dónde vive", "En data/triage.db, en este equipo."),
-                ],
-                "La app no cierra ni asigna tickets por su cuenta.",
-                top_left="COLA VACÍA",
-                top_right="0 fichas",
-            ),
-            unsafe_allow_html=True,
-        )
-        st.button("Ir a la mesa", on_click=go_to_desk, width="content")
+        with st.container(key="queue-empty"):
+            st.markdown(
+                empty_panel(
+                    "Todavía no hay fichas guardadas.",
+                    "La cola se llena cuando triás un reporte y lo guardas desde la Mesa.",
+                    [
+                        ("Qué verás", "Fichas con severidad, estado, componente y fecha."),
+                        ("Cómo empieza", "Triar un reporte y presionar Guardar en la cola."),
+                        ("Dónde vive", "En data/triage.db, en este equipo."),
+                    ],
+                    "La app no cierra ni asigna tickets por su cuenta.",
+                    top_left="COLA VACÍA",
+                    top_right="0 fichas",
+                ),
+                unsafe_allow_html=True,
+            )
+            st.button("Ir a la mesa", on_click=go_to_desk, width="content")
         return
 
     filter_left, filter_right = st.columns(2)
