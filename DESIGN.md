@@ -88,7 +88,8 @@ conversación a 48rem. No se cargan fuentes externas.
   de opacidad al recibir foco. El botón principal es una píldora lila.
 - **Ficha:** vidrio con folio, categoría, componente y sello de severidad. La
   rejilla de cuatro celdas usa líneas de 1px, no cajas. La confianza es una
-  barra de lila a rosa.
+  barra de lila a rosa. Al guardar, el botón se reemplaza por una nota con el
+  folio para que la ficha no se duplique.
 - **Botones:** vidrio con borde de 1px, 38px de alto; primario lila con texto
   oscuro; foco con anillo lila de 2px y offset de 3px.
 - **Chips:** píldoras de 8px en mono, borde tenue, sin sombra.

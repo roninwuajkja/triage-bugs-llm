@@ -1243,6 +1243,31 @@ div[role="checkbox"]:focus-visible,
   gap: 0.5rem !important;
 }
 
+[class*="st-key-ficha-acciones"] [data-testid="stMarkdownContainer"] {
+  margin-bottom: 0 !important;
+}
+
+.saved-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--lilac);
+  border-radius: 12px;
+  background: rgba(42, 35, 56, 0.4);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.saved-note::before {
+  content: "✓";
+  color: var(--lilac);
+  font-weight: 600;
+}
+
 [class*="st-key-ficha-detalles"],
 [class*="st-key-queue-detalles"],
 [class*="st-key-queue-acciones"],

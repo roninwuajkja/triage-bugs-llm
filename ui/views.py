@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -711,6 +712,8 @@ def render_desk() -> None:
     redact_pii = bool(st.session_state.get("redact_pii", True))
     store_raw_text = bool(st.session_state.get("store_raw", False))
     run = st.session_state.get("last_run")
+    if run is not None and not st.session_state.get("run_token"):
+        st.session_state["run_token"] = uuid.uuid4().hex
 
     open_error: str | None = None
     pending_id = st.session_state.pop("_pending_incoming_id", None)
@@ -728,6 +731,9 @@ def render_desk() -> None:
             with st.spinner("La IA está leyendo el reporte..."):
                 run = _triage_text(text, redact_pii)
             st.session_state["last_run"] = run
+            st.session_state["run_token"] = uuid.uuid4().hex
+            st.session_state["saved_run_token"] = None
+            st.session_state["saved_ticket_id"] = None
             st.session_state["chat_history"] = []
             st.session_state["chat_meta"] = []
         except (inbox.InboxError, TriageError, ValueError) as exc:
@@ -830,48 +836,59 @@ def render_desk() -> None:
             st.markdown(_user_reply(run.result))
 
         with st.container(key="ficha-acciones"):
-            if st.button(
-                "Guardar en la cola",
-                type="primary",
-                key="save_ficha",
-                width="stretch",
-            ):
-                ticket_id = save_ticket(
-                    result=run.result,
-                    redacted_text=run.redacted_text,
-                    provider=run.provider,
-                    model=run.model,
-                    latency_ms=run.latency_ms,
-                    prompt_tokens=run.prompt_tokens,
-                    completion_tokens=run.completion_tokens,
-                    cost_usd=run.cost_usd,
-                    raw_text=run.original_text if store_raw_text else None,
+            saved_ticket_id = st.session_state.get("saved_ticket_id")
+            already_saved = bool(saved_ticket_id) and (
+                st.session_state.get("saved_run_token")
+                == st.session_state.get("run_token")
+            )
+            if already_saved:
+                st.markdown(
+                    f'<p class="saved-note">Ficha #{int(saved_ticket_id):03d} '
+                    "ya está en la cola.</p>",
+                    unsafe_allow_html=True,
                 )
-                active_id = st.session_state.get("active_incoming_id")
-                if active_id:
-                    try:
-                        inbox.mark_status(
-                            str(active_id),
-                            "triado",
-                            triaged_ticket_id=ticket_id,
-                        )
-                    except inbox.InboxError as exc:
-                        st.markdown(
-                            notice(
-                                "warn",
-                                "Ficha guardada, bandeja sin actualizar",
-                                esc(str(exc)),
-                            ),
-                            unsafe_allow_html=True,
-                        )
-                    st.session_state.pop("active_incoming_id", None)
-                    st.session_state.pop("active_incoming", None)
-                flash(
-                    f"Ficha #{ticket_id:03d} guardada en la cola.",
-                    kind="ok",
-                    title="Ficha guardada",
-                )
-                st.rerun()
+            else:
+                if st.button(
+                    "Guardar en la cola",
+                    type="primary",
+                    key="save_ficha",
+                    width="stretch",
+                ):
+                    ticket_id = save_ticket(
+                        result=run.result,
+                        redacted_text=run.redacted_text,
+                        provider=run.provider,
+                        model=run.model,
+                        latency_ms=run.latency_ms,
+                        prompt_tokens=run.prompt_tokens,
+                        completion_tokens=run.completion_tokens,
+                        cost_usd=run.cost_usd,
+                        raw_text=run.original_text if store_raw_text else None,
+                    )
+                    st.session_state["saved_run_token"] = st.session_state.get(
+                        "run_token"
+                    )
+                    st.session_state["saved_ticket_id"] = ticket_id
+                    active_id = st.session_state.get("active_incoming_id")
+                    if active_id:
+                        try:
+                            inbox.mark_status(
+                                str(active_id),
+                                "triado",
+                                triaged_ticket_id=ticket_id,
+                            )
+                        except inbox.InboxError as exc:
+                            st.markdown(
+                                notice(
+                                    "warn",
+                                    "Ficha guardada, bandeja sin actualizar",
+                                    esc(str(exc)),
+                                ),
+                                unsafe_allow_html=True,
+                            )
+                        st.session_state.pop("active_incoming_id", None)
+                        st.session_state.pop("active_incoming", None)
+                    st.rerun()
 
             st.button(
                 "Empezar otra ficha",

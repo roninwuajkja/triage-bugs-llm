@@ -6,6 +6,7 @@ la navegación se hacen en callbacks para no tocar un widget ya renderizado.
 
 from __future__ import annotations
 
+import uuid
 from typing import Any
 
 import streamlit as st
@@ -34,6 +35,12 @@ def init_state() -> None:
         st.session_state["store_raw"] = False
     if "last_run" not in st.session_state:
         st.session_state["last_run"] = None
+    if "run_token" not in st.session_state:
+        st.session_state["run_token"] = None
+    if "saved_run_token" not in st.session_state:
+        st.session_state["saved_run_token"] = None
+    if "saved_ticket_id" not in st.session_state:
+        st.session_state["saved_ticket_id"] = None
     if "eval_report" not in st.session_state:
         st.session_state["eval_report"] = None
     if "report_text" not in st.session_state:
@@ -55,8 +62,14 @@ def new_ticket() -> None:
     st.session_state["last_run"] = None
     st.session_state["chat_history"] = []
     st.session_state["chat_meta"] = []
-    st.session_state.pop("active_incoming_id", None)
-    st.session_state.pop("active_incoming", None)
+    for key in (
+        "active_incoming_id",
+        "active_incoming",
+        "run_token",
+        "saved_run_token",
+        "saved_ticket_id",
+    ):
+        st.session_state.pop(key, None)
 
 
 def go_to_desk() -> None:
@@ -99,6 +112,10 @@ def open_ticket(ticket: dict[str, Any]) -> None:
     st.session_state["open_ticket_error"] = None
     st.session_state.pop("active_incoming_id", None)
     st.session_state.pop("active_incoming", None)
+    token = uuid.uuid4().hex
+    st.session_state["run_token"] = token
+    st.session_state["saved_run_token"] = token
+    st.session_state["saved_ticket_id"] = int(ticket.get("id", 0)) or None
     st.session_state["view"] = "Mesa"
 
 
