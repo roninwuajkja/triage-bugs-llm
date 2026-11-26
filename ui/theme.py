@@ -1262,6 +1262,14 @@ div[role="checkbox"]:focus-visible,
   margin-bottom: 0 !important;
 }
 
+[data-testid="stVerticalBlock"]:has(> [class*="st-key-inbox-open-form-empty"]) [data-testid="stMarkdownContainer"] {
+  margin-bottom: 0 !important;
+}
+
+[class*="st-key-inbox-open-form"] {
+  margin-top: 0.5rem !important;
+}
+
 [class*="st-key-respuesta-sugerida"] {
   padding: 1.25rem 1.35rem;
   border-radius: var(--radius-lg);
