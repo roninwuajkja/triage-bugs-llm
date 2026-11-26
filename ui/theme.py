@@ -965,7 +965,7 @@ div[role="checkbox"]:focus-visible,
   border: 1px solid var(--line) !important;
   border-radius: 14px !important;
   background: rgba(242, 242, 245, 0.018) !important;
-  margin: 0.5rem 0;
+  margin: 0 !important;
   overflow: hidden;
 }
 
@@ -976,7 +976,7 @@ div[role="checkbox"]:focus-visible,
 }
 
 [data-testid="stExpander"] summary {
-  padding: 0.7rem 0.9rem !important;
+  padding: 0.6rem 0.8rem !important;
   min-height: 40px;
   font-family: var(--sans);
   font-size: 12.5px;
@@ -990,8 +990,40 @@ div[role="checkbox"]:focus-visible,
 }
 
 [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
-  padding: 0.85rem 0.9rem 1rem !important;
+  padding: 0.7rem 0.85rem 0.8rem !important;
   border-top: 1px solid var(--line);
+}
+
+[data-testid="stExpanderDetails"] .page-meta {
+  margin: 0 !important;
+  animation: none !important;
+}
+
+[data-testid="stExpanderDetails"] [data-testid="stMarkdownContainer"] > :first-child {
+  margin-top: 0 !important;
+}
+
+[data-testid="stExpanderDetails"] [data-testid="stMarkdownContainer"] > :last-child {
+  margin-bottom: 0 !important;
+}
+
+[data-testid="stExpanderDetails"] [data-testid="stCode"],
+[data-testid="stExpanderDetails"] pre {
+  margin: 0 !important;
+}
+
+[data-testid="stExpanderDetails"] [data-testid="stJson"] {
+  margin: 0 !important;
+  max-height: 360px;
+  overflow: auto;
+  padding: 0.55rem 0.65rem !important;
+  border-radius: 11px !important;
+}
+
+[data-testid="stExpanderDetails"] [data-testid="stJson"] pre {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
 }
 
 [data-testid="stExpander"] svg {
