@@ -120,6 +120,21 @@ def save_ticket(
         connection.close()
 
 
+def clear_tickets() -> int:
+    """Borra todas las fichas guardadas. No toca la bandeja de entrada."""
+
+    connection = _connect()
+    try:
+        count = int(
+            connection.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
+        )
+        connection.execute("DELETE FROM tickets")
+        connection.commit()
+        return count
+    finally:
+        connection.close()
+
+
 def list_tickets(limit: int = 200) -> list[dict[str, Any]]:
     connection = _connect()
     try:
