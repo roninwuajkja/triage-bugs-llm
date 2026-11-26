@@ -63,22 +63,23 @@ st.markdown(
 
 success = st.session_state.get("_intake_success")
 if success:
-    st.markdown(
-        '<div class="intake-success">'
-        '<span class="intake-success-kicker">Reporte recibido</span>'
-        "<h2>Ya está en la bandeja del equipo.</h2>"
-        "<p>El equipo lo verá en la mesa de triage. La descripción quedó "
-        "redactada y no se guardó el texto original.</p>"
-        f'<span class="intake-folio">Folio {esc(success.get("folio", ""))}</span>'
-        "</div>",
-        unsafe_allow_html=True,
-    )
-    st.button(
-        "Enviar otro reporte",
-        on_click=_reset_intake,
-        key="intake_reset",
-        width="stretch",
-    )
+    with st.container(key="intake-success-wrap"):
+        st.markdown(
+            '<div class="intake-success">'
+            '<span class="intake-success-kicker">Reporte recibido</span>'
+            "<h2>Ya está en la bandeja del equipo.</h2>"
+            "<p>El equipo lo verá en la mesa de triage. La descripción quedó "
+            "redactada y no se guardó el texto original.</p>"
+            f'<span class="intake-folio">Folio {esc(success.get("folio", ""))}</span>'
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        st.button(
+            "Enviar otro reporte",
+            on_click=_reset_intake,
+            key="intake_reset",
+            width="stretch",
+        )
     st.markdown(
         '<p class="intake-foot">La decisión final siempre es humana. '
         "No cierres tickets desde este formulario.</p>",

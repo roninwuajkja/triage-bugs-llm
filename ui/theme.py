@@ -2800,6 +2800,15 @@ INTAKE_CSS = """
   overflow: hidden !important;
 }
 
+[class*="st-key-intake-success-wrap"] {
+  margin-top: 1.5rem !important;
+  gap: 1rem !important;
+}
+
+[class*="st-key-intake-success-wrap"] [data-testid="stMarkdownContainer"] {
+  margin-bottom: 0 !important;
+}
+
 .intake-success {
   background: linear-gradient(180deg, rgba(42, 35, 56, 0.55) 0%, rgba(42, 35, 56, 0.28) 100%);
   border: 1px solid rgba(201, 184, 255, 0.2);
