@@ -1250,6 +1250,14 @@ div[role="checkbox"]:focus-visible,
   gap: 0.5rem !important;
 }
 
+[class*="st-key-ficha-detalles"] {
+  margin-top: 1.5rem !important;
+}
+
+[class*="st-key-queue-detalles"] {
+  margin-top: 0.75rem !important;
+}
+
 [class*="st-key-queue-empty"] [data-testid="stMarkdownContainer"] {
   margin-bottom: 0 !important;
 }
