@@ -50,6 +50,15 @@ sobre la mesa.
 La dirección visual, la paleta y los contrastes están documentados en
 `DESIGN.md`. El contexto del producto está en `PRODUCT.md`.
 
+## Demo pública
+
+**https://triage-bugs-llm.streamlit.app**
+
+La app se publica desde un repositorio privado y arranca en **Mock offline**.
+La base SQLite vive en el contenedor: si Streamlit reinicia la app, la cola
+vuelve a cero. Para usar un proveedor real, pega la key en **Configuración**
+durante la sesión. Los secretos no están en el repositorio.
+
 ---
 
 ## Inicio rápido (Windows)

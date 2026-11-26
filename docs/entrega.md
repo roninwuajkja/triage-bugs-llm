@@ -6,6 +6,7 @@
 - **Presentación y defensa:** lunes 14 de diciembre, en clases.
 - **Duración:** 15 min por integrante en el video; 5 min por integrante en la defensa.
 - **Material visual:** una sola infografía.
+- **Demo pública:** https://triage-bugs-llm.streamlit.app
 
 ## Qué incluye la carpeta
 
