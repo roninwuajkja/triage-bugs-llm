@@ -2407,6 +2407,7 @@ table.data-table .zero {
 }
 
 [data-testid="stForm"] {
+  margin-top: 1.5rem;
   background: linear-gradient(180deg, rgba(42, 35, 56, 0.48) 0%, rgba(42, 35, 56, 0.28) 100%);
   border: 1px solid var(--line);
   border-radius: 22px;
