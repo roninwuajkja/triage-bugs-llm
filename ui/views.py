@@ -94,9 +94,9 @@ GUIDE_TEXT = """
 
 1. Presiona **Configuración** al pie de la barra lateral.
 2. Elige **Mock offline** y presiona **Guardar y cerrar**.
-3. En la Mesa, elige uno de los tres reportes de ejemplo.
-4. Presiona **Triar y abrir ficha**.
-5. Guarda la ficha y revísala en la Cola.
+3. Abre el formulario local en `http://localhost:8505` y envía un reporte.
+4. En la Mesa, abre el reporte y presiona **Continuar**.
+5. La IA hace el triage y muestra la ficha. Guárdala y revísala en la Cola.
 
 El mock es una línea base de reglas, no un LLM. Sirve para probar la app sin
 internet y para comparar cuánto mejora un modelo real contra esa base.
@@ -431,7 +431,28 @@ def _render_samples() -> None:
 
 def _render_inbox() -> None:
     if not inbox.is_enabled():
-        _render_samples()
+        st.markdown(
+            '<div class="samples-head">'
+            '<div class="section-label">Bandeja de entrada</div>'
+            '<span class="inbox-live"><i></i>sin conexión</span>'
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            '<div class="inbox-empty">'
+            '<span class="inbox-empty-kicker">Bandeja no conectada</span>'
+            "<h3>No hay una bandeja compartida configurada.</h3>"
+            "<p>Configura Supabase en Secrets o usa TRIAGE_INBOX=local para "
+            "probar el flujo con el formulario local.</p>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        st.link_button(
+            "Abrir formulario de envío",
+            _intake_url(),
+            key="inbox-open-form-disabled",
+            width="content",
+        )
         return
 
     @st.fragment(run_every="5s", key="incoming-panel")
@@ -504,14 +525,12 @@ def _render_inbox() -> None:
                         f"{esc(status_label)}</span>"
                         f'<span class="incoming-when">{esc(_short_when(report.created_at))}</span>'
                         "</div>"
-                        f'<p class="incoming-area">{esc(report.area)} · '
-                        f"urgencia {esc(report.urgency.lower())}</p>"
                         f'<p class="incoming-excerpt">{esc(_excerpt(report.description))}</p>'
                         f'<p class="incoming-who">{esc(report.who)}</p>',
                         unsafe_allow_html=True,
                     )
                     if st.button(
-                        "Continuar" if status == "en_triage" else "Abrir y triar",
+                        "Reintentar" if status == "en_triage" else "Continuar",
                         key=f"open-incoming-{report.id}",
                         width="stretch",
                     ):
@@ -662,6 +681,32 @@ def _render_input_slab() -> None:
                         )
 
 
+def _clear_active_incoming() -> None:
+    st.session_state.pop("active_incoming_id", None)
+    st.session_state.pop("active_incoming", None)
+
+
+def _triage_text(text: str, redact_pii: bool):
+    provider_name = st.session_state.get("provider", "mock")
+    model = st.session_state.get("model", "")
+    fallback_provider, fallback_model = fallback_context()
+    if fallback_provider:
+        return run_triage_with_fallback(
+            text,
+            provider=provider_name,
+            model=model,
+            fallback_provider=fallback_provider,
+            fallback_model=fallback_model,
+            redact_pii=redact_pii,
+        )
+    return run_triage(
+        text,
+        provider=provider_name,
+        model=model,
+        redact_pii=redact_pii,
+    )
+
+
 def render_desk() -> None:
     redact_pii = bool(st.session_state.get("redact_pii", True))
     store_raw_text = bool(st.session_state.get("store_raw", False))
@@ -673,47 +718,42 @@ def render_desk() -> None:
         try:
             report = inbox.get_report(str(pending_id))
             if report is None:
-                open_error = "El reporte ya no está en la bandeja."
-            else:
-                st.session_state["active_incoming_id"] = report.id
-                st.session_state["active_incoming"] = report.as_dict()
-                st.session_state["report_text"] = inbox.compose_report(report)
-                if report.status != "en_triage":
-                    inbox.mark_status(report.id, "en_triage")
-        except (inbox.InboxError, ValueError) as exc:
+                raise inbox.InboxError("El reporte ya no está en la bandeja.")
+            if report.status != "en_triage":
+                inbox.mark_status(report.id, "en_triage")
+            st.session_state["active_incoming_id"] = report.id
+            st.session_state["active_incoming"] = report.as_dict()
+            text = inbox.compose_report(report)
+            st.session_state["report_text"] = text
+            with st.spinner("La IA está leyendo el reporte..."):
+                run = _triage_text(text, redact_pii)
+            st.session_state["last_run"] = run
+            st.session_state["chat_history"] = []
+            st.session_state["chat_meta"] = []
+        except (inbox.InboxError, TriageError, ValueError) as exc:
             open_error = str(exc)
+            _clear_active_incoming()
+        except Exception as exc:
+            open_error = str(exc)
+            _clear_active_incoming()
 
-    active = st.session_state.get("active_incoming") or {}
-    if run is None and active:
-        title = "Reporte en triage"
-        deck = (
-            f"Reporte {active.get('folio', '')} de "
-            f"{active.get('area', 'sin área')}. Revisa el texto redactado y "
-            "presiona Triar cuando esté listo."
-        )
-        meta = [
-            ("Bandeja", str(active.get("folio", ""))),
-            ("Área", str(active.get("area", ""))),
-            ("Urgencia", str(active.get("urgency", ""))),
-            ("PII", "Redactada"),
-        ]
-    elif run is None:
+    if run is None:
         title = "¿Qué llegó hoy?"
         deck = (
-            "Los reportes del equipo llegan a la bandeja. La app tacha "
-            "correos, RUT, teléfonos, IPs y secretos antes de llamar al "
-            "modelo, y devuelve una ficha revisable."
+            "Los reportes del equipo llegan a la bandeja. Abre uno y la IA "
+            "hará el triage: categoría, severidad, componente, faltantes y "
+            "pasos tentativos. La decisión final sigue siendo humana."
         )
         meta = [
             ("Entrada", "Bandeja compartida"),
             ("PII", "Se redacta" if redact_pii else "Sin redactar"),
-            ("Salida", "Ficha y respuesta"),
+            ("Triaje", "Automático con IA"),
             ("Decisión", "Humana"),
         ]
     else:
         title = "Ficha en curso"
         deck = (
-            "El reporte ya está clasificado. Revisa la ficha, ajusta la "
+            "La IA ya clasificó el reporte. Revisa la ficha, ajusta la "
             "respuesta sugerida y pregunta por ella sin salir de la mesa."
         )
         meta = [
@@ -726,7 +766,11 @@ def render_desk() -> None:
 
     if open_error:
         st.markdown(
-            notice("error", "No se pudo abrir el reporte", esc(open_error)),
+            notice(
+                "error",
+                "No se pudo triar el reporte",
+                f"{esc(open_error)} El reporte sigue en la bandeja para reintentar.",
+            ),
             unsafe_allow_html=True,
         )
 
@@ -741,21 +785,8 @@ def render_desk() -> None:
         )
 
     if run is None:
-        if not active:
-            _render_inbox()
-        _render_input_slab()
+        _render_inbox()
         return
-
-    with st.container(key="entrada-bar"):
-        bar_left, bar_right = st.columns([4, 1], vertical_alignment="center")
-        with bar_left:
-            st.markdown(
-                '<p class="bar-note"><b>Reporte triado.</b> La ficha está '
-                "abajo. Edita el reporte para volver a empezar.</p>",
-                unsafe_allow_html=True,
-            )
-        with bar_right:
-            st.button("Editar reporte", on_click=_edit_report, width="stretch")
 
     st.markdown(section_label("Ficha"), unsafe_allow_html=True)
 

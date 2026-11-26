@@ -210,7 +210,7 @@ flowchart LR
 
 | Componente | Archivo | Función |
 |---|---|---|
-| Interfaz | `app.py` | Formulario, resultado, historial, evaluación, fallback y chat |
+| Interfaz | `app.py` | Bandeja, ficha, historial, evaluación, fallback y chat |
 | Taxonomía | `triage/taxonomy.py` | Categorías, severidades, componentes y estados |
 | Esquema | `triage/models.py` | Validación Pydantic de la salida |
 | PII | `triage/pii.py` | Redacción de email, RUT, teléfono, IP, secretos y URLs |
@@ -219,7 +219,7 @@ flowchart LR
 | Línea base | `triage/mock.py` | Reglas deterministas para probar sin API |
 | Persistencia | `triage/storage.py` | SQLite, historial y estados |
 | Bandeja | `triage/inbox.py` | Supabase o SQLite local, redacción y estados |
-| Formulario | `intake_app.py` | Envío público, PII redactada y folio |
+| Formulario | `intake_app.py` | Envío público simple, PII redactada y folio |
 | Orquestación | `triage/triage.py` | Redacción, llamada, validación, reintento y fallback |
 | Chat | `triage/chat.py` | Seguimiento con memoria, redacción y fallback |
 | Evaluación | `triage/evaluation.py` | Métricas, matrices y reportes |

@@ -67,10 +67,9 @@ conversación a 48rem. No se cargan fuentes externas.
   vistas, hasta cuatro fichas recientes y **Configuración** al pie. En móvil se
   abre como capa sobre la mesa y se cierra con el control de la cabecera.
 - **Mesa fresca:** saludo grande, párrafo, chips de estado y **bandeja de
-  entrada** en vivo con tarjetas de reportes. Debajo, el composer de vidrio
-  queda como opción manual.
-- **Mesa con reporte activo:** título “Reporte en triage”, contexto de folio,
-  área y urgencia, y el texto ya redactado en el composer.
+  entrada** en vivo con tarjetas de reportes. No hay composer manual.
+- **Al abrir un reporte:** la IA ejecuta el triage y la mesa pasa directo a la
+  ficha, con su severidad, componente y respuesta sugerida.
 - **Mesa con ficha:** barra compacta de reporte triado, ficha en 8/4 con la
   respuesta sugerida, acciones, detalles plegables y conversación.
 - **Cola:** filtros, maestro-detalle. La lista seleccionada se marca con borde
@@ -99,12 +98,13 @@ conversación a 48rem. No se cargan fuentes externas.
 - **Chat:** burbuja de usuario a la derecha con una esquina recta; respuesta del
   asistente como texto plano. El composer tiene input píldora y botón redondo
   de 46px con flecha.
-- **Tarjeta de bandeja:** vidrio de 20px con estado, hora relativa, área,
-  urgencia, extracto de tres líneas y acción “Abrir y triar”.
+- **Tarjeta de bandeja:** vidrio de 20px con estado, hora relativa, extracto de
+  tres líneas y acción “Continuar”.
 - **Punto en vivo:** 5px lila con halo y pulso de 1.8s. El texto dice cuántos
   reportes nuevos y que la bandeja se actualiza cada 5s.
-- **Formulario:** tarjeta de vidrio con campos apilados, dos selects en fila en
-  escritorio, nota de privacidad y botón lila de ancho completo.
+- **Formulario:** tarjeta de vidrio simple con nombre/equipo opcional,
+  descripción obligatoria, pasos y ambiente opcionales, nota de privacidad y
+  botón lila de ancho completo. La IA calcula la severidad.
 
 ## Movimiento
 
@@ -129,7 +129,7 @@ conversación a 48rem. No se cargan fuentes externas.
 ## Copy
 
 Español directo, sin emojis ni superlativos. Los botones nombran la acción
-("Triar y abrir ficha", "Guardar en la cola", "Ejecutar corrida"). Los vacíos
+("Continuar", "Guardar en la cola", "Ejecutar corrida"). Los vacíos
 explican qué aparecerá. Los errores nombran el problema y la recuperación. La
 cifra de fichas y el estado de PII salen de la sesión, no se inventan.
 
@@ -150,5 +150,5 @@ cifra de fichas y el estado de PII salen de la sesión, no se inventan.
   triage, sin exponer la service key ni la navegación interna.
 - **Redactar antes de guardar:** el formulario aplica la misma redacción que el
   triage. Supabase solo recibe texto redactado.
-- **Tres reportes de ejemplo:** quedan como modo local cuando no hay bandeja
-  configurada, para que la app siga funcionando sin Supabase.
+- **Sin composer manual:** la bandeja es la única entrada. Si no hay Supabase,
+  la mesa muestra un estado “bandeja no conectada” con enlace al formulario.

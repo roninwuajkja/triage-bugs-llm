@@ -36,8 +36,9 @@ La app usa una dirección nocturna tipo Fieldnote: fondo `#07050C`, dos discos
 de luz que derivan muy lento, superficies de vidrio y acentos lila y rosa. Una
 barra lateral de 264 px organiza la navegación:
 
-- **Mesa:** bandeja de entrada en vivo, composer manual, ficha, respuesta
-  sugerida y conversación.
+- **Mesa:** bandeja de entrada en vivo. Al abrir un reporte, la IA hace el
+  triage automáticamente y muestra la ficha, la respuesta sugerida y la
+  conversación.
 - **Cola:** fichas guardadas, filtros, estado y detalle.
 - **Calibración:** corridas contra los 30 casos y comparación de modelos.
 - **Guía:** configuración, demo y límites.
@@ -71,9 +72,12 @@ sesión. Los secretos no están en el repositorio.
 El flujo tiene dos apps del mismo repositorio:
 
 1. **Formulario público** (`intake_app.py`): redacta la PII y guarda el reporte
-   en Supabase con estado `nuevo`.
+   en Supabase con estado `nuevo`. Pide solo nombre/equipo opcional, descripción,
+   pasos opcionales y ambiente opcional. La IA calcula la severidad, categoría y
+   componente.
 2. **Mesa de triage** (`app.py`): consulta Supabase cada 5 segundos, muestra
-   los reportes en la bandeja y marca `en_triage` al abrirlos.
+   los reportes en la bandeja y marca `en_triage` al abrirlos. Al presionar
+   **Continuar**, el agente ejecuta el triage automáticamente.
 3. Al guardar la ficha, el reporte pasa a `triado` y queda vinculado al ticket.
 
 Variables necesarias en Streamlit Secrets:
@@ -130,10 +134,11 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 1. Presiona **Configuración** al pie de la barra lateral.
 2. Elige **Mock offline** y presiona **Guardar y cerrar**.
-3. Pega un reporte en **Reporte recibido**, o abre el formulario local en
-   `http://localhost:8505` y envía uno.
-4. Presiona **Triar y abrir ficha**.
-5. Presiona **Guardar en la cola** y revisa la Cola.
+3. En otra terminal, ejecuta el formulario local:
+   `streamlit run intake_app.py --server.port 8505`.
+4. Abre `http://localhost:8505`, escribe un reporte y envíalo.
+5. En la mesa, abre el reporte y presiona **Continuar**. La IA hará el triage.
+6. Presiona **Guardar en la cola** y revisa la Cola.
 
 El mock es una **línea base de reglas**, no un LLM. Sirve para probar la app sin internet y para comparar cuánto mejora un modelo real.
 

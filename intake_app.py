@@ -19,22 +19,10 @@ load_secrets_into_env()
 inject_css()
 inject_intake_css()
 
-AREAS = [
-    "Acceso y sesión",
-    "Pagos y cobros",
-    "Reportes y exportaciones",
-    "Rendimiento",
-    "Datos",
-    "Otro",
-]
-
 FORM_KEYS = (
     "intake_reporter",
-    "intake_area",
-    "intake_urgency",
     "intake_description",
     "intake_steps",
-    "intake_expected",
     "intake_environment",
     "intake_website",
 )
@@ -56,7 +44,8 @@ st.markdown(
     <h1 class="intake-title">Cuéntanos qué pasó.</h1>
     <p class="intake-deck">Tu reporte llega directo a la bandeja del equipo.
     No necesitas cuenta ni instalar nada. La app redacta correos, RUT,
-    teléfonos, IPs y secretos antes de guardarlo.</p>
+    teléfonos, IPs y secretos antes de guardarlo, y la IA se encarga de
+    clasificar la severidad, la categoría y el componente.</p>
     """,
     unsafe_allow_html=True,
 )
@@ -112,21 +101,6 @@ with st.form("intake_form", clear_on_submit=False):
         placeholder="Ej: Soporte, Equipo de pagos",
     )
 
-    left, right = st.columns(2, gap="medium")
-    with left:
-        area = st.selectbox(
-            "Área afectada *",
-            options=AREAS,
-            key="intake_area",
-        )
-    with right:
-        urgency = st.selectbox(
-            "Urgencia percibida *",
-            options=inbox.URGENCIES,
-            index=1,
-            key="intake_urgency",
-        )
-
     description = st.text_area(
         "¿Qué pasó? *",
         key="intake_description",
@@ -140,13 +114,6 @@ with st.form("intake_form", clear_on_submit=False):
         height=100,
         max_chars=2000,
         placeholder="Ej: 1. Abrir Chrome, 2. Ingresar la clave, 3. Ver el error.",
-    )
-    expected = st.text_area(
-        "Resultado esperado (opcional)",
-        key="intake_expected",
-        height=80,
-        max_chars=1000,
-        placeholder="Qué debería haber pasado en su lugar.",
     )
     environment = st.text_input(
         "Ambiente o navegador (opcional)",
@@ -191,11 +158,8 @@ if submitted:
         try:
             report = inbox.submit_report(
                 reporter=reporter,
-                area=area,
-                urgency=urgency,
                 description=description,
                 steps=steps,
-                expected=expected,
                 environment=environment,
             )
         except inbox.InboxError as exc:

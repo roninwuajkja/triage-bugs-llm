@@ -25,7 +25,7 @@ Convertir un reporte desordenado en un ticket estructurado en segundos, con:
 
 ### Incluye
 
-- Formulario para pegar un reporte de texto.
+- Formulario público para enviar un reporte de texto.
 - Redacción de PII antes de enviar al modelo.
 - Llamada a un LLM con salida JSON validada.
 - Taxonomía cerrada de categoría, severidad y componente.
