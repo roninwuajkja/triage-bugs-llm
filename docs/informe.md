@@ -189,9 +189,11 @@ La decisión final se toma con la tabla de accuracy, latencia y costo de `eval/r
 
 ```mermaid
 flowchart LR
-    U[Usuario] --> ST[Streamlit]
-    ST --> PII[Redacción de PII]
-    PII --> LLM[LLM primario<br/>Gemini o Groq]
+    U[Usuario en otro equipo] --> IN[Formulario público]
+    IN --> PII[Redacción de PII]
+    PII --> SB[(Supabase<br/>incoming_reports)]
+    SB --> ST[Mesa Streamlit]
+    ST --> LLM[LLM primario<br/>Gemini o Groq]
     LLM -->|falla| FB[Fallback<br/>el otro proveedor]
     LLM --> VAL[Validación Pydantic]
     FB --> VAL
@@ -216,12 +218,15 @@ flowchart LR
 | Parseo | `triage/parsing.py` | JSON tolerante, alias y normalización |
 | Línea base | `triage/mock.py` | Reglas deterministas para probar sin API |
 | Persistencia | `triage/storage.py` | SQLite, historial y estados |
+| Bandeja | `triage/inbox.py` | Supabase o SQLite local, redacción y estados |
+| Formulario | `intake_app.py` | Envío público, PII redactada y folio |
+| Acceso | `ui/auth.py` | Contraseña de la mesa en Streamlit Secrets |
 | Orquestación | `triage/triage.py` | Redacción, llamada, validación, reintento y fallback |
 | Chat | `triage/chat.py` | Seguimiento con memoria, redacción y fallback |
 | Evaluación | `triage/evaluation.py` | Métricas, matrices y reportes |
 | Prompt | `prompts/triage_v1.md` | Instrucciones versionadas |
 | Set | `data/seed_tickets.jsonl` | 30 casos etiquetados |
-| Tests | `tests/` | PII, parseo, mock, proveedores, fallback, chat y evaluación |
+| Tests | `tests/` | PII, parseo, mock, proveedores, fallback, chat, evaluación y bandeja |
 
 ### 5.4 Evidencia técnica
 
