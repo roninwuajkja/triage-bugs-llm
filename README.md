@@ -38,7 +38,8 @@ barra lateral de 264 px organiza la navegación:
 
 - **Mesa:** bandeja de entrada en vivo. Al abrir un reporte, la IA hace el
   triage automáticamente y muestra la ficha, la respuesta sugerida y la
-  conversación.
+  conversación. Cada tarjeta tiene un menú de tres puntos para eliminar el
+  reporte de la bandeja.
 - **Cola:** fichas guardadas, filtros, estado y detalle.
 - **Calibración:** corridas contra los 30 casos y comparación de modelos.
 - **Guía:** configuración, demo y límites.
