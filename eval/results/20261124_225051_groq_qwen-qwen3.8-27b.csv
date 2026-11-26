@@ -1,0 +1,2 @@
+﻿id,expected_category,predicted_category,category_ok,expected_severity,predicted_severity,severity_ok,expected_component,predicted_component,component_ok,exact_match,confidence,needs_human_review,latency_ms,prompt_tokens,completion_tokens,cost_usd,attempts,schema_valid,error
+T01,bug_funcional,bug_funcional,True,P1,P1,True,autenticacion,autenticacion,True,True,0.85,True,4080.15,1213,289,0.0,1,True,

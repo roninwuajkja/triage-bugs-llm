@@ -1,0 +1,6 @@
+﻿id,expected_category,predicted_category,category_ok,expected_severity,predicted_severity,severity_ok,expected_component,predicted_component,component_ok,exact_match,confidence,needs_human_review,latency_ms,prompt_tokens,completion_tokens,cost_usd,attempts,schema_valid,error
+T01,bug_funcional,bug_funcional,True,P1,P1,True,autenticacion,autenticacion,True,True,0.85,True,5923.76,1213,281,0.0,1,True,
+T02,bug_funcional,bug_funcional,True,P1,P1,True,pagos,pagos,True,True,0.92,True,6867.44,1182,285,0.0,1,True,
+T03,rendimiento,rendimiento,True,P1,P1,True,backend,backend,True,True,0.75,True,2349.44,1178,313,0.0,1,True,
+T04,datos,datos,True,P1,P2,False,reportes,reportes,True,False,0.9,False,11647.44,1196,255,0.0,1,True,
+T05,bug_visual,bug_visual,True,P3,P3,True,frontend,frontend,True,True,0.95,False,17525.94,1181,249,0.0,1,True,

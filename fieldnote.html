@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07050C">
+<title>Fieldnote: answers from your interviews</title>
+<style>
+@property --busy {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --bg: #07050C;
+  --fg: #F2F2F5;
+  --fg-2: rgba(242, 242, 245, 0.64);
+  --hair: rgba(242, 242, 245, 0.12);
+  --hair-strong: rgba(242, 242, 245, 0.2);
+  --lilac: #C9B8FF;
+  --rose: #FF6FA0;
+  --violet: #7B5CFF;
+  --rose-disc: #FF5C93;
+  --glass: rgba(42, 35, 56, 0.48);
+  --glass-edge: rgba(242, 242, 245, 0.12);
+  --busy: 0;
+  --spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius: 28px;
+  --log: 760px;
+  color-scheme: dark;
+  transition: --busy 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root:has(.app.busy) {
+  --busy: 1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: var(--lilac);
+  color: #120A18;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app.fresh .conversation {
+  display: none;
+}
+
+.app:not(.fresh) .stage {
+  display: none;
+}
+
+/* Ambient light */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.disc {
+  position: absolute;
+  width: 74vw;
+  height: 74vw;
+  min-width: 620px;
+  min-height: 620px;
+  border-radius: 50%;
+  filter: blur(115px);
+  opacity: calc(0.55 + 0.75 * var(--busy));
+  will-change: transform, opacity;
+  transition: opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.disc-a {
+  top: -28vw;
+  left: -16vw;
+  background: var(--violet);
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+
+.disc-b {
+  right: -22vw;
+  bottom: -34vw;
+  background: var(--rose-disc);
+  animation: drift-b 32s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(7vw, 5vw, 0) scale(1.08); }
+}
+
+@keyframes drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.04); }
+  to { transform: translate3d(-6vw, -4vw, 0) scale(0.97); }
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+}
+
+/* Sidebar */
+.sidebar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 22px 16px 18px;
+  border-right: 1px solid var(--hair);
+  background: rgba(8, 6, 14, 0.66);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+
+.mark {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--lilac), var(--rose));
+  box-shadow: 0 0 24px rgba(201, 184, 255, 0.32);
+}
+
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 3px;
+  background: rgba(7, 5, 12, 0.58);
+}
+
+.new-question {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 184, 255, 0.35);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.new-question:hover {
+  background: rgba(201, 184, 255, 0.08);
+  border-color: rgba(201, 184, 255, 0.55);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+
+.group-label {
+  margin: 0 0 7px;
+  padding: 0 9px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+.quiet {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.quiet:hover {
+  color: var(--fg);
+  background: rgba(242, 242, 245, 0.06);
+}
+
+.side-foot {
+  margin: auto 0 0;
+  padding: 0 9px;
+  color: var(--fg-2);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+/* Main and fresh stage */
+.main {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  height: 100%;
+  padding: 30px clamp(20px, 4vw, 48px);
+  overflow-y: auto;
+}
+
+.stage-greeting {
+  width: min(900px, 100%);
+  margin: 0 auto;
+  align-self: end;
+  padding-bottom: 24px;
+}
+
+.greeting {
+  max-width: 13ch;
+  margin: 0;
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 640;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.clip:last-child {
+  margin-right: 0;
+}
+
+.clip > span {
+  display: inline-block;
+  transform: translateY(112%);
+  animation: rise-word 760ms var(--spring) both;
+  animation-delay: calc(var(--i) * 48ms);
+}
+
+.lede {
+  max-width: 52ch;
+  margin: 18px 0 0;
+  color: var(--fg-2);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.reveal {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(12px) scale(0.99);
+  animation: settle 780ms var(--spring) both;
+}
+
+.r1 { animation-delay: 160ms; }
+.r2 { animation-delay: 260ms; }
+.r3 { animation-delay: 360ms; }
+
+@keyframes rise-word {
+  to { transform: translateY(0); }
+}
+
+@keyframes settle {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.stage-slot {
+  width: min(var(--log), 100%);
+  margin: 0 auto;
+}
+
+/* Suggestion cards */
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: min(980px, 100%);
+  margin: 0 auto;
+  align-self: start;
+  padding-top: 28px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 132px;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: var(--glass);
+  color: var(--fg);
+  text-align: left;
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  transition: background 200ms ease, border-color 200ms ease, transform 240ms var(--spring);
+}
+
+.card:hover {
+  background: rgba(58, 48, 78, 0.62);
+  border-color: rgba(201, 184, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.card-meta {
+  margin-top: auto;
+  color: var(--fg-2);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+/* Composer */
+.composer {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  view-transition-name: composer;
+}
+
+.composer > * {
+  position: relative;
+  z-index: 1;
+}
+
+.composer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    var(--lilac) 42deg,
+    var(--rose) 84deg,
+    transparent 156deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: var(--busy);
+  animation: beam 2.2s linear infinite;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+@keyframes beam {
+  to { --beam-angle: 360deg; }
+}
+
+.composer:focus-within {
+  border-color: rgba(201, 184, 255, 0.42);
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(201, 184, 255, 0.55),
+    0 0 0 1px rgba(201, 184, 255, 0.18);
+}
+
+.composer textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 160px;
+  padding: 10px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.45;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+
+.composer textarea::placeholder {
+  color: var(--fg-2);
+  opacity: 1;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid rgba(242, 242, 245, 0.16);
+  border-radius: 50%;
+  background: rgba(242, 242, 245, 0.08);
+  color: var(--fg);
+  transition: background 200ms ease, border-color 200ms ease, transform 160ms var(--spring), opacity 160ms ease;
+}
+
+.send:hover:not(:disabled) {
+  background: rgba(242, 242, 245, 0.14);
+  border-color: rgba(242, 242, 245, 0.26);
+}
+
+.send:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.send:disabled {
+  opacity: 0.34;
+}
+
+.glyph {
+  width: 18px;
+  height: 18px;
+  background: var(--fg);
+  clip-path: polygon(0 44%, 58% 44%, 58% 16%, 100% 50%, 58% 84%, 58% 56%, 0 56%);
+  transition: clip-path 240ms var(--spring), background 200ms ease;
+}
+
+.app.busy .send {
+  background: var(--rose);
+  border-color: var(--rose);
+}
+
+.app.busy .send:hover {
+  background: #ff84af;
+  border-color: #ff84af;
+}
+
+.app.busy .send .glyph {
+  background: #180810;
+  clip-path: polygon(28% 28%, 72% 28%, 72% 72%, 28% 72%);
+}
+
+/* Conversation */
+.conversation {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 30px clamp(20px, 4vw, 48px) 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+
+.log-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: min(var(--log), 100%);
+  margin: 0 auto;
+  padding-bottom: 14px;
+}
+
+.msg {
+  animation: message-in 560ms var(--spring) both;
+  transform-origin: top center;
+}
+
+@keyframes message-in {
+  from { opacity: 0; transform: translateY(9px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.msg.user {
+  align-self: flex-end;
+  max-width: 86%;
+}
+
+.bubble {
+  padding: 12px 15px;
+  border: 1px solid rgba(201, 184, 255, 0.2);
+  border-radius: 18px 18px 4px 18px;
+  background: rgba(201, 184, 255, 0.13);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg.assistant {
+  align-self: stretch;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Thinking */
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+  color: var(--fg-2);
+  font-size: 14px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--lilac);
+  box-shadow: 0 0 16px rgba(201, 184, 255, 0.85);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+.think-text {
+  background: linear-gradient(90deg, var(--fg-2) 18%, var(--fg) 46%, var(--fg-2) 74%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.7s linear infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.65; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
+@keyframes shimmer {
+  from { background-position: 180% 0; }
+  to { background-position: -40% 0; }
+}
+
+/* Thought disclosure */
+.thoughts {
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.thoughts summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+.thoughts summary::-webkit-details-marker {
+  display: none;
+}
+
+.thoughts summary::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 50%;
+  color: var(--lilac);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.thoughts[open] summary::before {
+  content: "−";
+}
+
+.thoughts ol {
+  margin: 10px 0 0 24px;
+  padding: 0;
+  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.thoughts li {
+  margin: 4px 0;
+}
+
+/* Answer */
+.answer {
+  overflow-wrap: anywhere;
+}
+
+.answer > *:not(.code-block):not(:has(.word.on)) {
+  display: none;
+}
+
+.answer > .code-block:not(:has(.code-line.on)) {
+  display: none;
+}
+
+.answer li:not(:has(.word.on)) {
+  display: none;
+}
+
+.answer p {
+  margin: 0 0 16px;
+}
+
+.answer p:last-child {
+  margin-bottom: 0;
+}
+
+.answer ul,
+.answer ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+
+.answer li {
+  margin: 6px 0;
+}
+
+.answer li::marker {
+  color: var(--lilac);
+}
+
+.answer strong {
+  font-weight: 640;
+  color: var(--fg);
+}
+
+.answer em {
+  color: var(--fg);
+  font-style: italic;
+}
+
+.answer code {
+  padding: 1px 5px;
+  border: 1px solid rgba(201, 184, 255, 0.16);
+  border-radius: 5px;
+  background: rgba(201, 184, 255, 0.09);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.answer blockquote {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-left: 2px solid var(--lilac);
+  border-radius: 0 10px 10px 0;
+  background: rgba(201, 184, 255, 0.06);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.answer blockquote p {
+  margin: 0;
+}
+
+.answer blockquote footer {
+  margin-top: 8px;
+  color: var(--fg-2);
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.word {
+  display: none;
+}
+
+.word.on {
+  display: inline-block;
+  animation: word-in 260ms ease-out both;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.cite {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid rgba(201, 184, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(201, 184, 255, 0.14);
+  color: var(--lilac);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: 1px;
+}
+
+/* Code */
+.code-block {
+  margin: 0 0 18px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--fg-2);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.code-copy {
+  padding: 4px 8px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.code-copy:hover {
+  color: var(--fg);
+  border-color: var(--hair-strong);
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.code-line {
+  display: none;
+}
+
+.code-line.on {
+  display: block;
+  animation: word-in 260ms ease-out both;
+}
+
+.kw {
+  color: var(--lilac);
+}
+
+.str {
+  color: var(--rose);
+}
+
+/* Sources and actions */
+.sources {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.sources.visible {
+  display: flex;
+  animation: soft-in 420ms ease both;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--fg-2);
+  font-size: 12px;
+}
+
+.source-n {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(201, 184, 255, 0.14);
+  color: var(--lilac);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.source-note {
+  color: var(--fg-2);
+  opacity: 0.78;
+}
+
+.actions {
+  display: none;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.actions.visible {
+  display: flex;
+  animation: soft-in 420ms ease both;
+}
+
+.action {
+  padding: 6px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 12px;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.action:hover {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--hair-strong);
+}
+
+@keyframes soft-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stopped {
+  margin: 14px 0 0;
+  color: var(--fg-2);
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* Dock */
+.dock {
+  flex: 0 0 auto;
+  padding: 14px clamp(20px, 4vw, 48px) 18px;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 5, 12, 0) 0%,
+    rgba(7, 5, 12, 0.88) 34%,
+    rgba(7, 5, 12, 0.97) 100%
+  );
+}
+
+.dock-inner {
+  width: min(var(--log), 100%);
+  margin: 0 auto;
+}
+
+.demo-note {
+  margin: 10px 0 0;
+  color: var(--fg-2);
+  font-size: 11.5px;
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+
+/* Focus */
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--lilac);
+  outline-offset: 3px;
+}
+
+/* View transitions */
+::view-transition-group(composer) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--spring);
+}
+
+::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(root) {
+  animation: none;
+  opacity: 1;
+}
+
+/* Responsive */
+@media (max-width: 820px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .stage {
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 26px;
+    padding: 28px 18px;
+  }
+
+  .stage-greeting {
+    align-self: auto;
+    padding-bottom: 0;
+  }
+
+  .lede {
+    font-size: 15px;
+  }
+
+  .suggestions {
+    grid-template-columns: 1fr;
+    padding-top: 0;
+  }
+
+  .card {
+    min-height: 0;
+  }
+
+  .log,
+  .dock {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .msg.user {
+    max-width: 92%;
+  }
+
+  .composer {
+    padding-left: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand {
+    font-size: 14px;
+  }
+
+  .stage {
+    padding: 20px 14px;
+    gap: 22px;
+  }
+
+  .log,
+  .dock {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .bubble {
+    font-size: 14.5px;
+  }
+
+  .sources {
+    gap: 6px;
+  }
+
+  .source {
+    font-size: 11px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .disc {
+    animation: none;
+    opacity: 0.55;
+  }
+
+  .composer::before {
+    display: none;
+  }
+
+  .think-text {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: var(--fg-2);
+    animation: none;
+  }
+
+  .dot {
+    animation: none;
+  }
+
+  .word.on,
+  .code-line.on {
+    animation: none;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app fresh" id="app">
+  <div class="ambient" aria-hidden="true">
+    <div class="disc disc-a"></div>
+    <div class="disc disc-b"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <aside class="sidebar" aria-label="Fieldnote">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span>Fieldnote</span>
+    </div>
+    <button class="new-question" id="newQuestion" type="button">New question</button>
+    <nav class="history" aria-label="Past conversations">
+      <div class="group">
+        <p class="group-label">This week</p>
+        <button class="quiet" type="button" data-topic="onboarding">Onboarding friction</button>
+        <button class="quiet" type="button" data-topic="pricing">Pricing questions</button>
+        <button class="quiet" type="button" data-topic="churn">Churn after a price change</button>
+      </div>
+      <div class="group">
+        <p class="group-label">Earlier</p>
+        <button class="quiet" type="button" data-topic="activation">Activation notes</button>
+        <button class="quiet" type="button" data-topic="renewals">Renewal calls</button>
+      </div>
+    </nav>
+    <p class="side-foot">214 interviews</p>
+  </aside>
+
+  <main class="main">
+    <section class="stage" id="stage" aria-label="Ask Fieldnote">
+      <div class="stage-greeting">
+        <h1 class="greeting" aria-label="What do you want to know?">
+          <span aria-hidden="true">
+            <span class="clip"><span style="--i:0">What</span></span>
+            <span class="clip"><span style="--i:1">do</span></span>
+            <span class="clip"><span style="--i:2">you</span></span>
+            <span class="clip"><span style="--i:3">want</span></span>
+            <span class="clip"><span style="--i:4">to</span></span>
+            <span class="clip"><span style="--i:5">know?</span></span>
+          </span>
+        </h1>
+        <p class="lede reveal r1">Fieldnote answers from 214 interviews your team has recorded, and shows which ones.</p>
+      </div>
+
+      <div class="stage-slot" id="stageSlot">
+        <form class="composer reveal r2" id="composer" autocomplete="off">
+          <label class="sr-only" for="prompt">Ask Fieldnote about your interviews</label>
+          <textarea id="prompt" name="prompt" rows="1" placeholder="Ask about your interviews..." maxlength="1200"></textarea>
+          <button class="send" id="send" type="button" aria-label="Send" title="Send" disabled>
+            <span class="glyph" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+
+      <div class="suggestions reveal r3" aria-label="Suggested questions">
+        <button class="card" type="button" data-topic="onboarding">
+          <span class="card-title">What did people say about onboarding?</span>
+          <span class="card-meta">38 mentions · 3 themes</span>
+        </button>
+        <button class="card" type="button" data-topic="pricing">
+          <span class="card-title">Draft five interview questions about pricing</span>
+          <span class="card-meta">From the pricing conversations</span>
+        </button>
+        <button class="card" type="button" data-topic="churn">
+          <span class="card-title">Write a query for accounts that churned after a price change</span>
+          <span class="card-meta">SQL over the churn cohort</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="conversation" id="conversation" aria-label="Conversation">
+      <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="log-inner" id="logInner"></div>
+      </div>
+      <div class="dock">
+        <div class="dock-inner">
+          <div id="dockSlot"></div>
+          <p class="demo-note">Scripted demo. Nothing you type leaves this page.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  const app = $("#app");
+  const stageSlot = $("#stageSlot");
+  const dockSlot = $("#dockSlot");
+  const composer = $("#composer");
+  const input = $("#prompt");
+  const send = $("#send");
+  const log = $("#log");
+  const logInner = $("#logInner");
+  const newQuestion = $("#newQuestion");
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let busy = false;
+  let controller = null;
+
+  const TOPICS = {
+    onboarding: "What did people say about onboarding?",
+    pricing: "Draft five interview questions about pricing",
+    churn: "Write a query for accounts that churned after a price change",
+    activation: "What did people say about activation?",
+    renewals: "What came up in renewal calls?"
+  };
+
+  const SCRIPTS = {
+    onboarding: {
+      thoughts: [
+        "Searching 214 interviews for onboarding",
+        "Found 38 that mention the first week",
+        "Grouping the three strongest themes"
+      ],
+      answer: [
+        "**38 of the 214 interviews** [1] touch onboarding directly. Three themes come up again and again:",
+        "",
+        "- **Empty states with no next step** (17 mentions). People land on a dashboard that explains what the product is, not what to do first.",
+        "- **Invite flows assume the admin knows the team** (12 mentions). The invite screen asks for roles before anyone knows what those roles unlock.",
+        "- **The first-week email arrives too late** (9 mentions) [2]. People who need help in the first hour get a generic nudge on day three.",
+        "",
+        "> “I opened it, saw a dashboard, and closed it. I didn’t know what I was supposed to do first.”",
+        ">",
+        "> Interview 042, admin at a 40-person team",
+        "",
+        "The common thread is not missing documentation. It is a missing first action.",
+        "",
+        "The strongest next step is to give every new workspace one obvious task, with a visible finish line, before it shows a dashboard."
+      ].join("\n"),
+      sources: [
+        { n: 1, label: "Interview 042", note: "Admin, 40-person team" },
+        { n: 2, label: "Interview 118", note: "Ops lead, 12-person team" }
+      ]
+    },
+    pricing: {
+      thoughts: [
+        "Searching 214 interviews for pricing",
+        "Found 27 conversations about plan changes",
+        "Turning the patterns into questions"
+      ],
+      answer: [
+        "Five questions that get past “what do you think of the price?”:",
+        "",
+        "1. **Walk me through the last time you looked at the price.** What were you trying to decide?",
+        "2. **When did the price first become real?** During the trial, at renewal, or after a seat change?",
+        "3. **What did you compare it against?** Another tool, a hire, or doing nothing?",
+        "4. **Which part of the bill would you cut first** if you had to reduce spend by 20%?",
+        "5. **Tell me about a moment when the price felt wrong for the value.** What happened next?",
+        "",
+        "Ask these before showing a pricing grid. The useful signal is the decision behind the number, not the number itself. [1]",
+        "",
+        "A good follow-up is to ask people to walk through the last invoice line by line. That is where the story usually lives."
+      ].join("\n"),
+      sources: [
+        { n: 1, label: "Interview 027", note: "Finance lead" }
+      ]
+    },
+    churn: {
+      thoughts: [
+        "Searching 214 interviews for churn and price changes",
+        "Found 19 accounts in the billing export",
+        "Drafting a query for the churn window"
+      ],
+      answer: [
+        "Here is a query that finds accounts that churned within 60 days of a price change, then groups the result by month.",
+        "",
+        "```sql",
+        "WITH price_changes AS (",
+        "  SELECT account_id, changed_at, new_mrr",
+        "  FROM billing_events",
+        "  WHERE event_type = 'price_change'",
+        "),",
+        "churned AS (",
+        "  SELECT account_id, churned_at",
+        "  FROM subscriptions",
+        "  WHERE status = 'churned'",
+        ")",
+        "SELECT date_trunc('month', c.churned_at) AS churn_month,",
+        "       COUNT(*) AS accounts",
+        "FROM churned c",
+        "JOIN price_changes p ON p.account_id = c.account_id",
+        "WHERE c.churned_at BETWEEN p.changed_at",
+        "                       AND p.changed_at + INTERVAL '60 days'",
+        "GROUP BY 1",
+        "ORDER BY 1;",
+        "```",
+        "",
+        "The result is **19 accounts across three months**. Most churned two to five weeks after the change; March is the largest month with 9 accounts. [1]",
+        "",
+        "If you want to separate voluntary from involuntary churn, add a `reason` column to `churned` and group by both."
+      ].join("\n"),
+      sources: [
+        { n: 1, label: "Billing export", note: "January to March" }
+      ]
+    },
+    fallback: {
+      thoughts: [
+        "Searching the demo script",
+        "No matching question in this build"
+      ],
+      answer: [
+        "This demo only knows three questions: onboarding, pricing interviews, and churn after a price change.",
+        "",
+        "A real build would send your question to the model and stream the answer the same way. Try one of the three, or use **New question** to start again."
+      ].join("\n"),
+      sources: []
+    }
+  };
+
+  function makeSpring() {
+    const samples = [];
+    const total = 52;
+    for (let i = 0; i <= total; i += 1) {
+      const t = i / total;
+      const value = 1 - Math.exp(-6.2 * t) * Math.cos(9.2 * t);
+      if (i === 0) samples.push(0);
+      else if (i === total) samples.push(1);
+      else samples.push(Number(value.toFixed(3)));
+    }
+    return "linear(" + samples.join(", ") + ")";
+  }
+
+  document.documentElement.style.setProperty("--spring", makeSpring());
+
+  function makeGrain() {
+    const size = 180;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    const image = context.createImageData(size, size);
+    const data = image.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const value = Math.floor(Math.random() * 256);
+      data[i] = value;
+      data[i + 1] = value;
+      data[i + 2] = value;
+      data[i + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    document.documentElement.style.setProperty("--grain", 'url("' + canvas.toDataURL() + '")');
+  }
+
+  makeGrain();
+
+  function escapeHTML(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function escapeAttr(value) {
+    return escapeHTML(value).replace(/"/g, "&quot;");
+  }
+
+  function wrapWords(html) {
+    return html
+      .split(/(<[^>]+>)/g)
+      .map((part) => {
+        if (!part) return "";
+        if (part.charAt(0) === "<") return part;
+        return part
+          .split(/(\s+)/)
+          .map((token) => (token.trim() ? '<span class="word">' + token + "</span>" : token))
+          .join("");
+      })
+      .join("");
+  }
+
+  function inlineHTML(text) {
+    let value = escapeHTML(text);
+    value = value.replace(/\[(\d+)\]/g, (_, number) => "\u0001" + number + "\u0001");
+    value = value.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    value = value.replace(/`([^`]+)`/g, "<code>$1</code>");
+    value = wrapWords(value);
+    value = value.replace(/\u0001(\d+)\u0001/g, '<span class="cite">$1</span>');
+    return value;
+  }
+
+  function highlightSQL(code) {
+    const escaped = escapeHTML(code);
+    const parts = escaped.split(/('(?:[^'\\]|\\.)*'|--[^\n]*)/g);
+    const keywords = /\b(WITH|AS|SELECT|FROM|WHERE|JOIN|ON|AND|OR|NOT|IN|BETWEEN|GROUP BY|ORDER BY|HAVING|COUNT|SUM|AVG|DATE_TRUNC|INTERVAL|CASE|WHEN|THEN|ELSE|END|LIMIT|DESC|ASC)\b/gi;
+    return parts
+      .map((part, index) => {
+        if (index % 2 === 1) return '<span class="str">' + part + "</span>";
+        return part.replace(keywords, '<span class="kw">$&</span>');
+      })
+      .join("");
+  }
+
+  function renderCode(language, code) {
+    const lines = highlightSQL(code)
+      .split("\n")
+      .map((line) => '<span class="code-line">' + (line || " ") + "</span>")
+      .join("");
+    return (
+      '<div class="code-block">' +
+        '<div class="code-head"><span>' + escapeHTML(language || "code") + "</span>" +
+        '<button class="code-copy" type="button" data-code="' + escapeAttr(code) + '">Copy</button></div>' +
+        "<pre><code>" + lines + "</code></pre>" +
+      "</div>"
+    );
+  }
+
+  function formatAnswer(markdown) {
+    const lines = markdown.split(/\r?\n/);
+    let html = "";
+    let listType = null;
+    let index = 0;
+
+    const closeList = () => {
+      if (listType) {
+        html += "</" + listType + ">";
+        listType = null;
+      }
+    };
+
+    while (index < lines.length) {
+      const line = lines[index];
+
+      if (/^```/.test(line)) {
+        closeList();
+        const language = line.slice(3).trim();
+        const code = [];
+        index += 1;
+        while (index < lines.length && !/^```/.test(lines[index])) {
+          code.push(lines[index]);
+          index += 1;
+        }
+        index += 1;
+        html += renderCode(language, code.join("\n"));
+        continue;
+      }
+
+      if (!line.trim()) {
+        closeList();
+        index += 1;
+        continue;
+      }
+
+      if (/^>\s?/.test(line)) {
+        closeList();
+        const quote = [];
+        while (index < lines.length && /^>\s?/.test(lines[index])) {
+          quote.push(lines[index].replace(/^>\s?/, "").trim());
+          index += 1;
+        }
+        const cleaned = quote.filter(Boolean);
+        const quoteText = cleaned[0] || "";
+        const attribution = cleaned.slice(1).join(" ");
+        html +=
+          "<blockquote><p>" + inlineHTML(quoteText) + "</p>" +
+          (attribution ? "<footer>" + inlineHTML(attribution) + "</footer>" : "") +
+          "</blockquote>";
+        continue;
+      }
+
+      if (/^[-*]\s+/.test(line)) {
+        if (listType !== "ul") {
+          closeList();
+          html += "<ul>";
+          listType = "ul";
+        }
+        html += "<li>" + inlineHTML(line.replace(/^[-*]\s+/, "")) + "</li>";
+        index += 1;
+        continue;
+      }
+
+      if (/^\d+\.\s+/.test(line)) {
+        if (listType !== "ol") {
+          closeList();
+          html += "<ol>";
+          listType = "ol";
+        }
+        html += "<li>" + inlineHTML(line.replace(/^\d+\.\s+/, "")) + "</li>";
+        index += 1;
+        continue;
+      }
+
+      closeList();
+      const paragraph = [line];
+      index += 1;
+      while (
+        index < lines.length &&
+        lines[index].trim() &&
+        !/^([-*]\s+|\d+\.\s+|```|>\s?)/.test(lines[index])
+      ) {
+        paragraph.push(lines[index]);
+        index += 1;
+      }
+      html += "<p>" + inlineHTML(paragraph.join(" ")) + "</p>";
+    }
+
+    closeList();
+    return html;
+  }
+
+  function sourcesHTML(sources) {
+    if (!sources.length) return "";
+    const chips = sources
+      .map(
+        (source) =>
+          '<span class="source"><span class="source-n">' + source.n + "</span>" +
+          "<span>" + escapeHTML(source.label) + "</span>" +
+          '<span class="source-note">' + escapeHTML(source.note) + "</span></span>"
+      )
+      .join("");
+    return chips;
+  }
+
+  const actionsHTML =
+    '<button class="action" type="button" data-action="copy">Copy</button>' +
+    '<button class="action" type="button" data-action="retry">Try again</button>';
+
+  function makeThinking() {
+    const element = document.createElement("div");
+    element.className = "thinking";
+    element.setAttribute("aria-hidden", "true");
+    element.innerHTML = '<span class="dot"></span><span class="think-text"></span>';
+    return element;
+  }
+
+  function makeThoughts(steps, label) {
+    const details = document.createElement("details");
+    details.className = "thoughts";
+    const summary = document.createElement("summary");
+    summary.textContent = label;
+    const list = document.createElement("ol");
+    steps.forEach((step) => {
+      const item = document.createElement("li");
+      item.textContent = step;
+      list.appendChild(item);
+    });
+    details.appendChild(summary);
+    details.appendChild(list);
+    return details;
+  }
+
+  function scriptFor(question) {
+    const value = question.toLowerCase();
+    if (/(churn|sql|query|price change)/.test(value)) return SCRIPTS.churn;
+    if (/(onboard|first week|first-week)/.test(value)) return SCRIPTS.onboarding;
+    if (/(pricing|price|plan|interview question)/.test(value)) return SCRIPTS.pricing;
+    return SCRIPTS.fallback;
+  }
+
+  function nearBottom() {
+    return log.scrollHeight - log.scrollTop - log.clientHeight < 140;
+  }
+
+  function scrollToEnd(force = false) {
+    if (force || nearBottom()) {
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
+  function autoGrow() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 160) + "px";
+  }
+
+  function updateSend() {
+    if (!busy) send.disabled = !input.value.trim();
+  }
+
+  function setBusy(value) {
+    busy = value;
+    app.classList.toggle("busy", value);
+    send.setAttribute("aria-label", value ? "Stop" : "Send");
+    send.title = value ? "Stop" : "Send";
+    send.disabled = value ? false : !input.value.trim();
+  }
+
+  function appendUser(text) {
+    const message = document.createElement("div");
+    message.className = "msg user";
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    message.appendChild(bubble);
+    logInner.appendChild(message);
+    scrollToEnd(true);
+  }
+
+  function startConversation(question) {
+    const apply = () => {
+      app.classList.remove("fresh");
+      dockSlot.appendChild(composer);
+      input.value = "";
+      autoGrow();
+      updateSend();
+      appendUser(question);
+      log.scrollTop = log.scrollHeight;
+    };
+
+    if (reduce.matches || !document.startViewTransition) {
+      apply();
+      startAnswer(question);
+      return;
+    }
+
+    let began = false;
+    const begin = () => {
+      if (began) return;
+      began = true;
+      if (app.classList.contains("fresh")) return;
+      startAnswer(question);
+    };
+
+    const transition = document.startViewTransition(apply);
+    transition.updateCallbackDone.then(begin, begin);
+  }
+
+  function startFromDock(question) {
+    appendUser(question);
+    input.value = "";
+    autoGrow();
+    updateSend();
+    startAnswer(question);
+  }
+
+  function startAnswer(question) {
+    if (busy) return;
+
+    setBusy(true);
+    const script = scriptFor(question);
+    const message = document.createElement("div");
+    message.className = "msg assistant";
+    message.dataset.question = question;
+    const thinking = makeThinking();
+    message.appendChild(thinking);
+    logInner.appendChild(message);
+    scrollToEnd(true);
+
+    const control = {
+      question,
+      script,
+      message,
+      thinking,
+      started: performance.now(),
+      cancelled: false,
+      timer: null,
+      phase: "thinking",
+      answer: null,
+      details: null,
+      sources: null,
+      actions: null
+    };
+    controller = control;
+
+    const text = $(".think-text", thinking);
+    let step = 0;
+    text.textContent = script.thoughts[0];
+
+    if (reduce.matches) {
+      finishThinking(control, true);
+      return;
+    }
+
+    const advance = () => {
+      if (control.cancelled) return;
+      step += 1;
+      if (step >= script.thoughts.length) {
+        control.timer = window.setTimeout(() => finishThinking(control), 1000);
+        return;
+      }
+      text.textContent = script.thoughts[step];
+      if (step === script.thoughts.length - 1) {
+        control.timer = window.setTimeout(() => finishThinking(control), 1000);
+      } else {
+        control.timer = window.setTimeout(advance, 1000);
+      }
+    };
+
+    control.timer = window.setTimeout(advance, 1000);
+  }
+
+  function finishThinking(control, immediate = false) {
+    if (control.cancelled) return;
+    window.clearTimeout(control.timer);
+
+    const seconds = Math.max(1, Math.round((performance.now() - control.started) / 1000));
+    control.thinking.remove();
+
+    const details = makeThoughts(
+      control.script.thoughts,
+      immediate ? "Thoughts" : "Thought for " + seconds + " s"
+    );
+    control.details = details;
+    control.message.appendChild(details);
+
+    const answer = document.createElement("div");
+    answer.className = "answer";
+    answer.setAttribute("aria-busy", "true");
+    answer.innerHTML = formatAnswer(control.script.answer);
+    control.answer = answer;
+    control.message.appendChild(answer);
+
+    const sources = document.createElement("div");
+    sources.className = "sources";
+    sources.setAttribute("aria-label", "Sources");
+    sources.innerHTML = sourcesHTML(control.script.sources);
+    control.sources = sources;
+    control.message.appendChild(sources);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.innerHTML = actionsHTML;
+    control.actions = actions;
+    control.message.appendChild(actions);
+
+    scrollToEnd();
+
+    if (reduce.matches) {
+      $$(".word, .code-line", answer).forEach((unit) => unit.classList.add("on"));
+      finishAnswer(control);
+      return;
+    }
+
+    control.phase = "answer";
+    streamAnswer(control);
+  }
+
+  function streamAnswer(control) {
+    const units = $$(".word, .code-line", control.answer);
+    control.units = units;
+    control.unitIndex = 0;
+
+    const tick = () => {
+      if (control.cancelled) return;
+      const unit = units[control.unitIndex];
+      control.unitIndex += 1;
+      if (!unit) {
+        finishAnswer(control);
+        return;
+      }
+      unit.classList.add("on");
+      if (nearBottom()) scrollToEnd();
+      if (control.unitIndex >= units.length) {
+        finishAnswer(control);
+        return;
+      }
+      const delay = unit.classList.contains("code-line")
+        ? 70
+        : 16 + Math.random() * 30;
+      control.timer = window.setTimeout(tick, delay);
+    };
+
+    tick();
+  }
+
+  function finishAnswer(control) {
+    if (control.cancelled) return;
+    control.phase = "done";
+    if (control.answer) control.answer.setAttribute("aria-busy", "false");
+    if (control.sources) control.sources.classList.add("visible");
+    if (control.actions) control.actions.classList.add("visible");
+    setBusy(false);
+    controller = null;
+    scrollToEnd();
+  }
+
+  function stopAnswer() {
+    const control = controller;
+    if (!control || control.cancelled || control.phase === "done") return;
+
+    control.cancelled = true;
+    window.clearTimeout(control.timer);
+    if (control.thinking) control.thinking.remove();
+
+    if (!control.answer) {
+      const seconds = Math.max(1, Math.round((performance.now() - control.started) / 1000));
+      control.details = makeThoughts(control.script.thoughts, "Thought for " + seconds + " s");
+      control.message.appendChild(control.details);
+    } else {
+      $$(".word:not(.on), .code-line:not(.on)", control.answer).forEach((element) => element.remove());
+      $$("li:not(:has(.on))", control.answer).forEach((element) => element.remove());
+      $$(":scope > *:not(.code-block):not(:has(.word.on))", control.answer).forEach((element) => element.remove());
+      $$(":scope > .code-block:not(:has(.code-line.on))", control.answer).forEach((element) => element.remove());
+      control.answer.setAttribute("aria-busy", "false");
+    }
+
+    const stopped = document.createElement("p");
+    stopped.className = "stopped";
+    stopped.textContent = "Stopped.";
+    control.message.appendChild(stopped);
+
+    setBusy(false);
+    controller = null;
+    scrollToEnd();
+  }
+
+  function newQuestionFlow() {
+    if (controller) stopAnswer();
+
+    const apply = () => {
+      logInner.innerHTML = "";
+      stageSlot.appendChild(composer);
+      app.classList.add("fresh");
+      input.value = "";
+      autoGrow();
+      updateSend();
+      log.scrollTop = 0;
+    };
+
+    if (reduce.matches || !document.startViewTransition || app.classList.contains("fresh")) {
+      apply();
+      input.focus();
+      return;
+    }
+
+    const transition = document.startViewTransition(apply);
+    transition.finished.then(() => input.focus());
+  }
+
+  function askTopic(topic) {
+    const question = TOPICS[topic];
+    if (!question) return;
+    if (busy) stopAnswer();
+    if (app.classList.contains("fresh")) startConversation(question);
+    else startFromDock(question);
+  }
+
+  function sendMessage(value) {
+    const question = value.trim();
+    if (!question || busy) return;
+    if (app.classList.contains("fresh")) startConversation(question);
+    else startFromDock(question);
+  }
+
+  async function copyText(text) {
+    if (!text) return false;
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (error) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      area.style.top = "0";
+      document.body.appendChild(area);
+      area.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (fallbackError) {
+        copied = false;
+      }
+      area.remove();
+      return copied;
+    }
+  }
+
+  function flashLabel(button, text) {
+    const original = button.textContent;
+    button.textContent = text;
+    button.disabled = true;
+    window.setTimeout(() => {
+      button.textContent = original;
+      button.disabled = false;
+    }, 1400);
+  }
+
+  input.addEventListener("input", () => {
+    autoGrow();
+    updateSend();
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.shiftKey) return;
+    event.preventDefault();
+    if (busy) return;
+    sendMessage(input.value);
+  });
+
+  composer.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (busy) return;
+    sendMessage(input.value);
+  });
+
+  send.addEventListener("click", () => {
+    if (busy) stopAnswer();
+    else sendMessage(input.value);
+  });
+
+  newQuestion.addEventListener("click", newQuestionFlow);
+
+  $$("[data-topic]").forEach((button) => {
+    button.addEventListener("click", () => askTopic(button.dataset.topic));
+  });
+
+  logInner.addEventListener("click", (event) => {
+    const codeButton = event.target.closest(".code-copy");
+    if (codeButton) {
+      const code = codeButton.dataset.code || "";
+      copyText(code);
+      flashLabel(codeButton, "Copied");
+      return;
+    }
+
+    const copyButton = event.target.closest('[data-action="copy"]');
+    if (copyButton) {
+      const message = copyButton.closest(".msg");
+      const answer = message ? message.querySelector(".answer") : null;
+      copyText(answer ? answer.innerText.trim() : "");
+      flashLabel(copyButton, "Copied");
+      return;
+    }
+
+    const retryButton = event.target.closest('[data-action="retry"]');
+    if (retryButton) {
+      if (busy) return;
+      const message = retryButton.closest(".msg");
+      const question = message ? message.dataset.question : "";
+      if (!message || !question) return;
+      message.remove();
+      startAnswer(question);
+    }
+  });
+
+  autoGrow();
+  updateSend();
+})();
+</script>
+</body>
+</html>

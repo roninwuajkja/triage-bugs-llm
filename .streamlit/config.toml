@@ -1,0 +1,23 @@
+[theme]
+base = "dark"
+primaryColor = "#C9B8FF"
+backgroundColor = "#07050C"
+secondaryBackgroundColor = "#16111D"
+textColor = "#F2F2F5"
+linkColor = "#C9B8FF"
+codeBackgroundColor = "#0B0812"
+font = "system-ui, sans-serif"
+headingFont = "system-ui, sans-serif"
+codeFont = "ui-monospace, Consolas, monospace"
+baseRadius = "18px"
+buttonRadius = "12px"
+borderColor = "#2A2338"
+showWidgetBorder = true
+showSidebarBorder = false
+baseFontSize = 15
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true

@@ -1,0 +1,11 @@
+﻿id,expected_category,predicted_category,category_ok,expected_severity,predicted_severity,severity_ok,expected_component,predicted_component,component_ok,exact_match,confidence,needs_human_review,latency_ms,prompt_tokens,completion_tokens,cost_usd,attempts,schema_valid,error
+T01,bug_funcional,bug_funcional,True,P1,P1,True,autenticacion,autenticacion,True,True,0.9,True,1958.66,1209,280,0.0,1,True,
+T02,bug_funcional,bug_funcional,True,P1,P0,False,pagos,pagos,True,False,0.85,True,2049.42,1178,269,0.0,1,True,
+T03,rendimiento,rendimiento,True,P1,P1,True,backend,backend,True,True,0.75,True,1444.44,1174,268,0.0,1,True,
+T04,datos,datos,True,P1,P2,False,reportes,reportes,True,False,0.9,True,1450.36,1192,273,0.0,1,True,
+T05,bug_visual,bug_visual,True,P3,P3,True,frontend,frontend,True,True,0.9,False,1281.73,1177,260,0.0,1,True,
+T06,bug_funcional,rendimiento,False,P2,P2,True,reportes,reportes,True,False,0.9,False,1421.01,1177,312,0.0,1,True,
+T07,seguridad,seguridad,True,P0,P0,True,backend,backend,True,True,0.9,True,1315.54,1176,262,0.0,1,True,
+T08,infraestructura,infraestructura,True,P0,P0,True,infraestructura,infraestructura,True,True,0.9,True,1361.32,1180,233,0.0,1,True,
+T09,bug_funcional,bug_funcional,True,P2,P2,True,backend,backend,True,True,0.95,False,1199.64,1178,264,0.0,1,True,
+T10,bug_visual,bug_visual,True,P3,P3,True,frontend,frontend,True,True,0.85,False,1450.41,1170,272,0.0,1,True,
