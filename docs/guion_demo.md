@@ -7,10 +7,10 @@
 | Tiempo | Qué mostrar | Qué decir |
 |---|---|---|
 | 0:00–0:30 | Título y problema | "Los bugs llegan incompletos y el triage manual consume tiempo senior. Nuestra app los convierte en tickets accionables." |
-| 0:30–1:15 | Reporte con email y RUT | "Este reporte trae datos personales. Antes de enviarlo, la app redacta email, RUT, teléfonos, IPs y secretos." |
-| 1:15–2:00 | Resultado del triage | "Devuelve categoría, severidad, componente, confianza, información faltante y pasos tentativos. El JSON se valida con Pydantic." |
-| 2:00–2:30 | Conversación | "El ticket queda como contexto. Pregunto por qué es P1 y el asistente responde sin perder el hilo." |
-| 2:30–3:00 | Guardar y Cola | "El ticket queda en SQLite. Por defecto guardamos solo el texto redactado." |
+| 0:30–1:15 | Otro equipo envía un reporte | "Abro el formulario público en otro dispositivo. Al enviar, la bandeja de la mesa lo recibe en menos de 5 segundos." |
+| 1:15–2:00 | Reporte con email y RUT | "Este reporte trae datos personales. Antes de guardarlo, el formulario redacta email, RUT, teléfonos, IPs y secretos." |
+| 2:00–2:30 | Resultado del triage | "Devuelve categoría, severidad, componente, confianza, información faltante y pasos tentativos. El JSON se valida con Pydantic." |
+| 2:30–3:00 | Guardar y Cola | "La ficha queda en SQLite y el reporte entrante pasa a triado en Supabase. Por defecto guardamos solo el texto redactado." |
 | 3:00–3:30 | Configurar y fallback | "El proveedor y el modelo se configuran aparte, en Configuración. Si el principal falla, Groq responde como fallback." |
 | 3:30–4:15 | Calibración y comparación | "Corrimos 30 casos etiquetados con cada modelo. Comparamos accuracy, latencia y costo, no impresiones." |
 | 4:15–4:45 | Ética y operación | "Revisión humana obligatoria en P0/P1, PII redactada, fallback local y proveedor configurable." |
@@ -47,7 +47,9 @@
 4. Métricas antes/después (3 min).
 5. Tests, limitaciones y mejoras (3 min).
 
-**Evidencia en pantalla:** `app.py`, `ui/`, `triage/`, `tests/`, `eval/run_eval.py`, cola SQLite, JSON/CSV de resultados, capturas.
+**Evidencia en pantalla:** `app.py`, `intake_app.py`, `ui/`, `triage/`,
+`supabase/incoming_reports.sql`, `tests/`, `eval/run_eval.py`, cola SQLite,
+JSON/CSV de resultados, capturas.
 
 ## 3. Defensa de 5 minutos por integrante
 
@@ -76,12 +78,16 @@
 - ¿Cómo midieron la mejora?
 - ¿Qué casos fallaron y por qué?
 - ¿Qué limitaciones tiene el set de 30 casos?
+- ¿Cómo evitan que cualquier visitante vea la bandeja?
+- ¿Qué pasa si Supabase se pausa o se cae?
 - ¿Qué harían con más tiempo?
 
 ## 4. Plan de respaldo
 
 - [ ] App corriendo en local antes de la presentación.
 - [ ] Modo `mock` probado y listo.
+- [ ] Formulario público y bandeja Supabase probados.
+- [ ] Contraseña de la mesa disponible sin mostrarla en pantalla.
 - [ ] Capturas de la app en `docs/screenshots/`.
 - [ ] Resultados de evaluación en `eval/results/`.
 - [ ] Video grabado y subido al portal antes del 7 de diciembre.

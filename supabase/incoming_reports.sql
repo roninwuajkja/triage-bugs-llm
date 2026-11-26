@@ -23,5 +23,11 @@ alter table public.incoming_reports enable row level security;
 create index if not exists incoming_reports_status_created_idx
   on public.incoming_reports (status, created_at desc);
 
+-- La app usa la service key desde el servidor. Sin estos grants, PostgREST
+-- responde 403 aunque la key sea válida.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.incoming_reports
+  to service_role;
+
 comment on table public.incoming_reports is
   'Reportes entrantes redactados desde el formulario publico.';

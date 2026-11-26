@@ -85,8 +85,9 @@ APP_PASSWORD = "<contraseña del equipo>"
 INTAKE_URL = "https://triage-reportar.streamlit.app"
 ```
 
-La service key nunca llega al navegador. La tabla y la RLS están en
-`supabase/incoming_reports.sql`.
+La service key nunca llega al navegador. La tabla, los grants y la RLS están
+en `supabase/incoming_reports.sql`. El plan gratuito de Supabase se pausa tras
+una semana sin uso; si la bandeja falla, reactiva el proyecto en el panel.
 
 Para probar la bandeja sin Supabase, usa `TRIAGE_INBOX=local` y ejecuta el
 formulario en otra terminal:
