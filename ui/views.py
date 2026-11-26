@@ -530,6 +530,39 @@ def _render_inbox() -> None:
                         f'<p class="incoming-who">{esc(report.who)}</p>',
                         unsafe_allow_html=True,
                     )
+                    with st.popover(
+                        "⋮",
+                        key=f"incoming-menu-{report.id}",
+                        help="Opciones del reporte",
+                    ):
+                        st.markdown(
+                            f'<p class="incoming-menu-title">Reporte '
+                            f"{esc(report.folio)}</p>"
+                            '<p class="incoming-menu-note">Si fue una prueba o ya '
+                            "no corresponde, puedes quitarlo de la bandeja. "
+                            "No se puede deshacer.</p>",
+                            unsafe_allow_html=True,
+                        )
+                        if st.button(
+                            "Eliminar reporte",
+                            key=f"delete-incoming-{report.id}",
+                            width="stretch",
+                        ):
+                            try:
+                                inbox.delete_report(report.id)
+                            except inbox.InboxError as exc:
+                                flash(
+                                    f"No se pudo eliminar el reporte: {exc}",
+                                    kind="error",
+                                    title="Error al eliminar",
+                                )
+                            else:
+                                flash(
+                                    f"Reporte {report.folio} eliminado de la bandeja.",
+                                    kind="ok",
+                                    title="Reporte eliminado",
+                                )
+                            st.rerun(scope="app")
                     if st.button(
                         "Reintentar" if status == "en_triage" else "Continuar",
                         key=f"open-incoming-{report.id}",

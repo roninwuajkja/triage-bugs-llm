@@ -414,13 +414,31 @@ footer {
 }
 
 /* Radio de navegación en la barra lateral */
+[data-testid="stSidebar"] [class*="st-key-view"],
+[data-testid="stSidebar"] [data-testid="stRadio"],
+[data-testid="stSidebar"] [data-testid="stRadio"] > div,
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {
+  width: 100% !important;
+  max-width: none !important;
+}
+
 [data-testid="stSidebar"] [data-testid="stRadio"] > div {
   gap: 2px !important;
 }
 
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] {
+  align-items: stretch !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] > div {
+  width: 100% !important;
+  max-width: none !important;
+}
+
 [data-testid="stSidebar"] [data-testid="stRadioOption"] {
   display: flex;
-  width: 100%;
+  width: 100% !important;
+  max-width: none !important;
   min-height: 38px;
   margin: 0 !important;
   padding: 0.32rem 0.6rem !important;
@@ -2265,6 +2283,7 @@ table.data-table .zero {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  padding-right: 1.55rem;
 }
 
 .incoming-status {
@@ -2324,6 +2343,89 @@ table.data-table .zero {
   margin: 0 0 0.65rem;
   font-size: 10px;
   color: var(--faint);
+}
+
+/* Menú de tres puntos en la bandeja */
+[class*="st-key-incoming-menu-"] {
+  position: absolute !important;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 27px !important;
+  height: 27px !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+[class*="st-key-incoming-menu-"] [data-testid="stTooltipHoverTarget"] {
+  justify-content: center !important;
+}
+
+[class*="st-key-incoming-menu-"] [data-testid="stPopoverButton"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 27px !important;
+  height: 27px !important;
+  min-height: 27px !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--faint) !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+
+[class*="st-key-incoming-menu-"] [data-testid="stPopoverButton"] p {
+  margin: 0 !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+}
+
+[class*="st-key-incoming-menu-"] [data-testid="stPopoverButton"]:hover {
+  border-color: var(--line) !important;
+  background: rgba(242, 242, 245, 0.07) !important;
+  color: var(--ink) !important;
+}
+
+[data-testid="stPopoverBody"] {
+  min-width: 220px;
+  padding: 0.9rem !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 14px !important;
+  background: var(--glass-deep) !important;
+  box-shadow: var(--shadow-soft) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.incoming-menu-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lilac);
+}
+
+.incoming-menu-note {
+  margin: 0 0 0.75rem;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+[class*="st-key-delete-incoming-"] button {
+  border-color: rgba(255, 111, 160, 0.28) !important;
+  background: rgba(255, 111, 160, 0.10) !important;
+  color: #FFC3D6 !important;
+}
+
+[class*="st-key-delete-incoming-"] button:hover {
+  border-color: rgba(255, 111, 160, 0.45) !important;
+  background: rgba(255, 111, 160, 0.18) !important;
 }
 
 [class*="st-key-open-incoming"] button {

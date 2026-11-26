@@ -64,10 +64,12 @@ conversación a 48rem. No se cargan fuentes externas.
 ## Estructura
 
 - **Barra lateral de 264px** con marca degradada, **Nueva ficha**, cuatro
-  vistas, hasta cuatro fichas recientes y **Configuración** al pie. En móvil se
-  abre como capa sobre la mesa y se cierra con el control de la cabecera.
+  vistas, hasta cuatro fichas recientes y **Configuración** al pie. La vista
+  activa ocupa el mismo ancho que **Nueva ficha**. En móvil se abre como capa
+  sobre la mesa y se cierra con el control de la cabecera.
 - **Mesa fresca:** saludo grande, párrafo, chips de estado y **bandeja de
-  entrada** en vivo con tarjetas de reportes. No hay composer manual.
+  entrada** en vivo con tarjetas de reportes. No hay composer manual. Cada
+  tarjeta tiene un menú de tres puntos para eliminar el reporte.
 - **Al abrir un reporte:** la IA ejecuta el triage y la mesa pasa directo a la
   ficha, con su severidad, componente y respuesta sugerida.
 - **Mesa con ficha:** barra compacta de reporte triado, ficha en 8/4 con la
@@ -95,6 +97,8 @@ conversación a 48rem. No se cargan fuentes externas.
 - **Chips:** píldoras de 8px en mono, borde tenue, sin sombra.
 - **Tabla:** cabecera mono, filas transparentes, hover lila al 4.5%.
 - **Aviso:** vidrio con barra izquierda lila o rosa según el tono.
+- **Menú de bandeja:** tres puntos discretos en la esquina de la tarjeta;
+  despliega el folio, una nota y la acción rosa de eliminar.
 - **Vacío:** hoja de vidrio con sticker lila y lista de lo que aparecerá.
 - **Chat:** burbuja de usuario a la derecha con una esquina recta; respuesta del
   asistente como texto plano. El composer tiene input píldora y botón redondo

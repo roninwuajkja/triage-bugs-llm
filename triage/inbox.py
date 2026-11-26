@@ -333,6 +333,30 @@ def get_report(report_id: str) -> IncomingReport | None:
     return IncomingReport.from_mapping(dict(row)) if row else None
 
 
+def delete_report(report_id: str) -> None:
+    """Elimina un reporte de la bandeja. No toca las fichas guardadas."""
+
+    if is_remote_enabled():
+        _supabase_request("DELETE", params={"id": f"eq.{report_id}"})
+        return
+
+    try:
+        numeric_id = int(report_id)
+    except (TypeError, ValueError) as exc:
+        raise InboxError("El reporte no tiene un identificador válido.") from exc
+
+    init_local_inbox()
+    connection = _local_connect()
+    try:
+        connection.execute(
+            "DELETE FROM incoming_reports WHERE id = ?",
+            (numeric_id,),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
 def mark_status(
     report_id: str,
     status: str,

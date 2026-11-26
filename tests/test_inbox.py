@@ -63,6 +63,21 @@ def test_local_inbox_status_and_ticket_link(tmp_path, monkeypatch):
     assert inbox.list_incoming() == []
 
 
+def test_local_inbox_delete_report(tmp_path, monkeypatch):
+    _use_local(tmp_path, monkeypatch)
+
+    report = inbox.submit_report(
+        description="Este reporte era una prueba y debe desaparecer de la bandeja.",
+    )
+    assert inbox.count_pending() == 1
+
+    inbox.delete_report(report.id)
+
+    assert inbox.get_report(report.id) is None
+    assert inbox.count_pending() == 0
+    assert inbox.list_incoming() == []
+
+
 def test_local_inbox_rejects_short_description(tmp_path, monkeypatch):
     _use_local(tmp_path, monkeypatch)
 
