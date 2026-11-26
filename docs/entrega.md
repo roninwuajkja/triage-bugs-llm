@@ -7,6 +7,7 @@
 - **Duración:** 15 min por integrante en el video; 5 min por integrante en la defensa.
 - **Material visual:** una sola infografía.
 - **Demo pública:** https://triage-bugs-llm.streamlit.app
+- **Formulario de envío:** https://triage-reportar.streamlit.app
 
 ## Qué incluye la carpeta
 
@@ -35,7 +36,7 @@ triage-bugs-llm/
 
 ## Antes de entregar
 
-- [ ] Correr `pytest` y guardar la salida (`39 passed`).
+- [ ] Correr `pytest` y guardar la salida (`42 passed`).
 - [ ] Probar **Probar conexión** con Gemini y Groq.
 - [ ] Probar el **fallback** con un modelo inválido o sin key.
 - [ ] Probar una pregunta en **Seguir conversando**.

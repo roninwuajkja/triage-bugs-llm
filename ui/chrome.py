@@ -7,8 +7,10 @@ from typing import Any, Mapping
 
 import streamlit as st
 
+from triage import inbox
 from triage.storage import list_tickets
 
+from .auth import admin_required, logout
 from .state import open_ticket, start_new_ficha
 from .theme import esc
 
@@ -47,6 +49,12 @@ def render_sidebar() -> tuple[str, bool]:
 
     tickets = list_tickets(limit=200)
     queue_count = len(tickets)
+    new_reports = 0
+    if inbox.is_enabled():
+        try:
+            new_reports = inbox.count_pending()
+        except inbox.InboxError:
+            new_reports = 0
 
     with st.sidebar:
         st.markdown(_brand(), unsafe_allow_html=True)
@@ -61,6 +69,8 @@ def render_sidebar() -> tuple[str, bool]:
         st.markdown('<div class="side-label">Vistas</div>', unsafe_allow_html=True)
 
         def nav_label(name: str) -> str:
+            if name == "Mesa" and new_reports:
+                return f"Mesa   ·   {new_reports}"
             if name == "Cola" and queue_count:
                 return f"Cola   ·   {queue_count}"
             return name
@@ -108,5 +118,13 @@ def render_sidebar() -> tuple[str, bool]:
                 key="open_config",
                 width="stretch",
             )
+
+            if admin_required():
+                st.button(
+                    "Salir",
+                    key="side_logout",
+                    on_click=logout,
+                    width="stretch",
+                )
 
     return view, config_clicked

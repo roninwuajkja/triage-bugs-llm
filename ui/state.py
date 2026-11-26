@@ -55,6 +55,8 @@ def new_ticket() -> None:
     st.session_state["last_run"] = None
     st.session_state["chat_history"] = []
     st.session_state["chat_meta"] = []
+    st.session_state.pop("active_incoming_id", None)
+    st.session_state.pop("active_incoming", None)
 
 
 def go_to_desk() -> None:
@@ -95,6 +97,8 @@ def open_ticket(ticket: dict[str, Any]) -> None:
     st.session_state["chat_history"] = []
     st.session_state["chat_meta"] = []
     st.session_state["open_ticket_error"] = None
+    st.session_state.pop("active_incoming_id", None)
+    st.session_state.pop("active_incoming", None)
     st.session_state["view"] = "Mesa"
 
 

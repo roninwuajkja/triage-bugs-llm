@@ -66,8 +66,11 @@ conversación a 48rem. No se cargan fuentes externas.
 - **Barra lateral de 264px** con marca degradada, **Nueva ficha**, cuatro
   vistas, hasta cuatro fichas recientes y **Configuración** al pie. En móvil se
   abre como capa sobre la mesa y se cierra con el control de la cabecera.
-- **Mesa fresca:** saludo grande, párrafo, chips de estado y composer de vidrio
-  con textarea de 208px. Debajo, tres reportes de ejemplo en tarjetas.
+- **Mesa fresca:** saludo grande, párrafo, chips de estado y **bandeja de
+  entrada** en vivo con tarjetas de reportes. Debajo, el composer de vidrio
+  queda como opción manual.
+- **Mesa con reporte activo:** título “Reporte en triage”, contexto de folio,
+  área y urgencia, y el texto ya redactado en el composer.
 - **Mesa con ficha:** barra compacta de reporte triado, ficha en 8/4 con la
   respuesta sugerida, acciones, detalles plegables y conversación.
 - **Cola:** filtros, maestro-detalle. La lista seleccionada se marca con borde
@@ -75,6 +78,10 @@ conversación a 48rem. No se cargan fuentes externas.
 - **Calibración:** panel de corrida, tablero de métricas y tablas de comparación.
 - **Guía:** capítulos con regla superior, texto a 46rem.
 - **Diálogo:** 560px, vidrio oscuro, borde lila tenue, cierre visible.
+- **Formulario público:** página centrada de 780px, sin barra lateral, marca,
+  título grande, tarjeta de vidrio y estado de éxito con folio.
+- **Acceso:** pantalla de contraseña con la misma marca, título grande y una
+  tarjeta de vidrio. No muestra la mesa hasta autenticar.
 
 ## Componentes
 
@@ -92,6 +99,12 @@ conversación a 48rem. No se cargan fuentes externas.
 - **Chat:** burbuja de usuario a la derecha con una esquina recta; respuesta del
   asistente como texto plano. El composer tiene input píldora y botón redondo
   de 46px con flecha.
+- **Tarjeta de bandeja:** vidrio de 20px con estado, hora relativa, área,
+  urgencia, extracto de tres líneas y acción “Abrir y triar”.
+- **Punto en vivo:** 5px lila con halo y pulso de 1.8s. El texto dice cuántos
+  reportes nuevos y que la bandeja se actualiza cada 5s.
+- **Formulario:** tarjeta de vidrio con campos apilados, dos selects en fila en
+  escritorio, nota de privacidad y botón lila de ancho completo.
 
 ## Movimiento
 
@@ -131,5 +144,11 @@ cifra de fichas y el estado de PII salen de la sesión, no se inventan.
 - **Configuración en diálogo:** proveedor, modelo y clave no pertenecen a la
   ficha; se consultan solo cuando se van a cambiar.
 - **Tipografía de sistema:** la app funciona sin red y sin descargar fuentes.
-- **Tres reportes de ejemplo:** prueban PII, pagos y rendimiento sin inventar
-  una demo distinta del producto.
+- **Bandeja compartida en Supabase:** la mesa necesita recibir reportes de otros
+  equipos y SQLite local no cruza contenedores.
+- **Formulario como app aparte:** mantiene la mesa con contraseña y deja el
+  envío público, sin exponer la service key ni la navegación interna.
+- **Redactar antes de guardar:** el formulario aplica la misma redacción que el
+  triage. Supabase solo recibe texto redactado.
+- **Tres reportes de ejemplo:** quedan como modo local cuando no hay bandeja
+  configurada, para que la app siga funcionando sin Supabase.
