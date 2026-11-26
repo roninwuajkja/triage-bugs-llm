@@ -912,7 +912,7 @@ def render_queue() -> None:
             ),
             unsafe_allow_html=True,
         )
-        st.button("Ir a la mesa", on_click=go_to_desk, width="stretch")
+        st.button("Ir a la mesa", on_click=go_to_desk, width="content")
         return
 
     filter_left, filter_right = st.columns(2)
@@ -1087,7 +1087,7 @@ def _set_distribution(cases) -> str:
         for category, count in sorted(counts.items(), key=lambda item: -item[1])
     )
     return (
-        '<div class="data-wrap" style="max-width: 30rem;">'
+        '<div class="data-wrap">'
         '<table class="data-table">'
         "<caption>Casos por categoría en el set etiquetado.</caption>"
         "<thead><tr><th scope=\"col\">Categoría</th>"

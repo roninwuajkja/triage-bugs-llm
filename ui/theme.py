@@ -999,6 +999,10 @@ div[role="checkbox"]:focus-visible,
   animation: none !important;
 }
 
+[data-testid="stExpanderDetails"] [data-testid="stMarkdownContainer"] {
+  margin-bottom: 0 !important;
+}
+
 [data-testid="stExpanderDetails"] [data-testid="stMarkdownContainer"] > :first-child {
   margin-top: 0 !important;
 }
