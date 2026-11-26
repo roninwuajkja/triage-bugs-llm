@@ -77,7 +77,7 @@ Reporte → Redacción PII → LLM → JSON validado → Ticket → Revisión hu
 
 - Repositorio: `triage-bugs-llm/`
 - Stack: Python · Streamlit · Pydantic · SQLite · API compatible OpenAI
-- Tests: 39 passed
+- Tests: 42 passed
 - Conclusión: "IA como copiloto del triage, con guardrails y métricas."
 
 ## Paleta y estilo

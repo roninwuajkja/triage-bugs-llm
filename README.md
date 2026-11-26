@@ -36,28 +36,67 @@ La app usa una dirección nocturna tipo Fieldnote: fondo `#07050C`, dos discos
 de luz que derivan muy lento, superficies de vidrio y acentos lila y rosa. Una
 barra lateral de 264 px organiza la navegación:
 
-- **Mesa:** saludo, composer de vidrio para el reporte, tres reportes de
-  ejemplo, ficha, respuesta sugerida y conversación.
+- **Mesa:** bandeja de entrada en vivo, composer manual, ficha, respuesta
+  sugerida y conversación.
 - **Cola:** fichas guardadas, filtros, estado y detalle.
 - **Calibración:** corridas contra los 30 casos y comparación de modelos.
 - **Guía:** configuración, demo y límites.
 
-La barra lateral muestra las fichas recientes y el botón **Nueva ficha**. El
-proveedor, el modelo y la clave viven en **Configuración**, al pie de la barra
-lateral, y no aparecen en la vista diaria. En móvil la barra se abre como capa
-sobre la mesa.
+La barra lateral muestra las fichas recientes, el contador de reportes
+pendientes y el botón **Nueva ficha**. El proveedor, el modelo y la clave viven
+en **Configuración**, al pie de la barra lateral, y no aparecen en la vista
+diaria. En móvil la barra se abre como capa sobre la mesa.
 
 La dirección visual, la paleta y los contrastes están documentados en
 `DESIGN.md`. El contexto del producto está en `PRODUCT.md`.
 
 ## Demo pública
 
-**https://triage-bugs-llm.streamlit.app**
+- **Mesa de triage:** **https://triage-bugs-llm.streamlit.app**
+- **Formulario de envío:** **https://triage-reportar.streamlit.app**
+
+La mesa pide la contraseña del equipo. El formulario es público para que
+cualquier persona de otro equipo pueda enviar un reporte sin cuenta.
 
 La app se publica desde un repositorio privado y arranca en **Mock offline**.
-La base SQLite vive en el contenedor: si Streamlit reinicia la app, la cola
-vuelve a cero. Para usar un proveedor real, pega la key en **Configuración**
-durante la sesión. Los secretos no están en el repositorio.
+La bandeja entrante vive en Supabase y sobrevive a los reinicios. La cola de
+fichas guardadas sigue en SQLite, dentro del contenedor: si Streamlit reinicia
+la app, esa cola vuelve a cero.
+
+Para usar un proveedor real, pega la key en **Configuración** durante la
+sesión. Los secretos no están en el repositorio.
+
+## Bandeja compartida
+
+El flujo tiene dos apps del mismo repositorio:
+
+1. **Formulario público** (`intake_app.py`): redacta la PII y guarda el reporte
+   en Supabase con estado `nuevo`.
+2. **Mesa de triage** (`app.py`): consulta Supabase cada 5 segundos, muestra
+   los reportes en la bandeja y marca `en_triage` al abrirlos.
+3. Al guardar la ficha, el reporte pasa a `triado` y queda vinculado al ticket.
+
+Variables necesarias en Streamlit Secrets:
+
+```toml
+SUPABASE_URL = "https://<proyecto>.supabase.co"
+SUPABASE_SERVICE_KEY = "<secret key del servidor>"
+APP_PASSWORD = "<contraseña del equipo>"
+INTAKE_URL = "https://triage-reportar.streamlit.app"
+```
+
+La service key nunca llega al navegador. La tabla y la RLS están en
+`supabase/incoming_reports.sql`.
+
+Para probar la bandeja sin Supabase, usa `TRIAGE_INBOX=local` y ejecuta el
+formulario en otra terminal:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run intake_app.py --server.port 8505
+```
+
+Ambas apps comparten `data/triage.db` en local. En la nube solo se comparte
+Supabase.
 
 ---
 
@@ -86,7 +125,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 1. Presiona **Configuración** al pie de la barra lateral.
 2. Elige **Mock offline** y presiona **Guardar y cerrar**.
-3. Elige uno de los tres reportes de ejemplo.
+3. Pega un reporte en **Reporte recibido**, o abre el formulario local en
+   `http://localhost:8505` y envía uno.
 4. Presiona **Triar y abrir ficha**.
 5. Presiona **Guardar en la cola** y revisa la Cola.
 
@@ -208,7 +248,7 @@ No inventes las cifras: usa el cronómetro, el set de 30 casos y la tabla cruda 
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-39 tests. Cubren redacción de PII, parseo/normalización, mock, proveedores, fallback, chat y evaluación.
+42 tests. Cubren redacción de PII, parseo/normalización, mock, proveedores, fallback, chat, evaluación y bandeja compartida.
 
 ---
 
@@ -216,10 +256,13 @@ No inventes las cifras: usa el cronómetro, el set de 30 casos y la tabla cruda 
 
 ```text
 triage-bugs-llm/
-├─ app.py                     # Punto de entrada y orquestación
+├─ app.py                     # Mesa de triage
+├─ intake_app.py              # Formulario público de envío
 ├─ ui/                        # Interfaz de la Mesa
 │  ├─ theme.py                # Tokens, CSS y piezas HTML
 │  ├─ chrome.py               # Barra lateral y navegación
+│  ├─ auth.py                 # Acceso con contraseña
+│  ├─ secrets.py              # Streamlit Secrets a variables de entorno
 │  ├─ components.py           # Ficha, tablas y estados
 │  ├─ state.py                # Estado de sesión
 │  └─ views.py                # Mesa, Cola, Calibración, Guía
@@ -227,6 +270,7 @@ triage-bugs-llm/
 │  ├─ taxonomy.py             # Categorías, severidades, componentes, estados
 │  ├─ models.py               # Esquema Pydantic de salida
 │  ├─ pii.py                  # Redacción de datos personales
+│  ├─ inbox.py                # Bandeja Supabase o SQLite local
 │  ├─ providers.py            # Gemini, Groq, OpenRouter, Ollama, mock
 │  ├─ parsing.py              # JSON tolerante + normalización
 │  ├─ mock.py                 # Línea base de reglas
@@ -234,6 +278,8 @@ triage-bugs-llm/
 │  ├─ triage.py               # Orquestación y reintento
 │  ├─ chat.py                 # Sesión de seguimiento con memoria
 │  └─ evaluation.py           # Métricas y reportes
+├─ supabase/
+│  └─ incoming_reports.sql    # Tabla, índice y RLS
 ├─ prompts/
 │  └─ triage_v1.md            # Prompt versionado
 ├─ data/

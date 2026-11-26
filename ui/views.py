@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import streamlit as st
 
+from triage import inbox
 from triage.chat import ask_followup
 from triage.evaluation import evaluate, load_cases, load_saved_reports, save_report
 from triage.providers import PROVIDERS
@@ -364,6 +367,195 @@ def _edit_report() -> None:
     st.session_state["chat_meta"] = []
 
 
+def _intake_url() -> str:
+    return (
+        os.getenv("INTAKE_URL", "").strip()
+        or "https://triage-reportar.streamlit.app"
+    )
+
+
+def _short_when(value: str) -> str:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        seconds = (datetime.now(timezone.utc) - parsed).total_seconds()
+        if seconds < 60:
+            return "ahora"
+        if seconds < 3600:
+            return f"hace {int(seconds // 60)} min"
+        if seconds < 86400:
+            return f"hace {int(seconds // 3600)} h"
+        return parsed.strftime("%d-%m %H:%M")
+    except (TypeError, ValueError):
+        return (value or "")[:16]
+
+
+def _excerpt(text: str, limit: int = 150) -> str:
+    clean = " ".join(str(text or "").split())
+    if len(clean) <= limit:
+        return clean
+    return clean[: limit - 1].rstrip() + "..."
+
+
+def _render_samples() -> None:
+    st.markdown(
+        '<div class="samples-head">'
+        '<div class="section-label">Reportes de ejemplo</div>'
+        '<span class="samples-hint">Cárgalos y edítalos antes de triar</span>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    columns = st.columns(len(SAMPLE_ORDER), gap="medium")
+    for index, key in enumerate(SAMPLE_ORDER):
+        item = SAMPLE_REPORTS[key]
+        with columns[index]:
+            with st.container(key=f"sample-card-{key}"):
+                st.markdown(
+                    '<div class="sample-top">'
+                    f'<span class="sample-num">0{index + 1}</span>'
+                    f'<span class="sample-tag">{esc(item["tag"])}</span>'
+                    "</div>"
+                    f'<h3>{esc(item["title"])}</h3>'
+                    f'<p>{esc(item["body"])}</p>',
+                    unsafe_allow_html=True,
+                )
+                st.button(
+                    "Cargar reporte",
+                    key=f"sample-btn-{key}",
+                    on_click=_queue_sample,
+                    args=(key,),
+                    width="stretch",
+                )
+
+
+def _render_inbox() -> None:
+    if not inbox.is_enabled():
+        _render_samples()
+        return
+
+    @st.fragment(run_every="5s", key="incoming-panel")
+    def _panel() -> None:
+        try:
+            reports = inbox.list_incoming(limit=6)
+        except inbox.InboxError as exc:
+            st.markdown(
+                '<div class="samples-head">'
+                '<div class="section-label">Bandeja de entrada</div>'
+                '<span class="inbox-live"><i></i>sin conexión</span>'
+                "</div>",
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                notice("error", "Bandeja sin conexión", esc(str(exc))),
+                unsafe_allow_html=True,
+            )
+            return
+
+        new_count = sum(1 for report in reports if report.status == "nuevo")
+        in_triage = sum(1 for report in reports if report.status == "en_triage")
+        parts = []
+        if new_count:
+            parts.append(f"{new_count} nuevo{'s' if new_count != 1 else ''}")
+        if in_triage:
+            parts.append(f"{in_triage} en triage")
+        label = " · ".join(parts) if parts else "sin reportes nuevos"
+        st.markdown(
+            '<div class="samples-head">'
+            '<div class="section-label">Bandeja de entrada</div>'
+            f'<span class="inbox-live"><i></i>{esc(label)} · cada 5 s</span>'
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+        ids = {report.id for report in reports}
+        seen = set(st.session_state.get("_inbox_seen_ids", []))
+        if seen and ids - seen:
+            st.toast("Llegó un reporte nuevo a la bandeja.")
+        st.session_state["_inbox_seen_ids"] = list(ids)
+
+        if not reports:
+            st.markdown(
+                '<div class="inbox-empty">'
+                '<span class="inbox-empty-kicker">Bandeja vacía</span>'
+                "<h3>No hay reportes esperando triage.</h3>"
+                "<p>Comparte el formulario de envío con el equipo. "
+                "Los reportes aparecen aquí sin recargar la página.</p>"
+                "</div>",
+                unsafe_allow_html=True,
+            )
+            st.link_button(
+                "Abrir formulario de envío",
+                _intake_url(),
+                key="inbox-open-form-empty",
+                width="content",
+            )
+            return
+
+        columns = st.columns(3, gap="medium")
+        for index, report in enumerate(reports):
+            status = "en_triage" if report.status == "en_triage" else "nuevo"
+            status_label = "En triage" if status == "en_triage" else "Nuevo"
+            with columns[index % 3]:
+                with st.container(key=f"incoming-card-{report.id}"):
+                    st.markdown(
+                        '<div class="incoming-top">'
+                        f'<span class="incoming-status incoming-status-{status}">'
+                        f"{esc(status_label)}</span>"
+                        f'<span class="incoming-when">{esc(_short_when(report.created_at))}</span>'
+                        "</div>"
+                        f'<p class="incoming-area">{esc(report.area)} · '
+                        f"urgencia {esc(report.urgency.lower())}</p>"
+                        f'<p class="incoming-excerpt">{esc(_excerpt(report.description))}</p>'
+                        f'<p class="incoming-who">{esc(report.who)}</p>',
+                        unsafe_allow_html=True,
+                    )
+                    if st.button(
+                        "Continuar" if status == "en_triage" else "Abrir y triar",
+                        key=f"open-incoming-{report.id}",
+                        width="stretch",
+                    ):
+                        st.session_state["_pending_incoming_id"] = report.id
+                        st.rerun(scope="app")
+
+        st.link_button(
+            "Abrir formulario de envío",
+            _intake_url(),
+            key="inbox-open-form",
+            width="content",
+        )
+
+    _panel()
+
+
+def _back_to_inbox() -> None:
+    st.session_state.pop("active_incoming", None)
+    st.session_state.pop("active_incoming_id", None)
+    st.session_state["report_text"] = ""
+
+
+def _render_incoming_context() -> None:
+    active = st.session_state.get("active_incoming") or {}
+    if not active:
+        return
+    st.markdown(
+        '<div class="incoming-context">'
+        '<span class="incoming-status incoming-status-en_triage">En triage</span>'
+        f'<b>{esc(active.get("folio", ""))}</b>'
+        f'<span>{esc(active.get("area", ""))}</span>'
+        f'<span>urgencia {esc(str(active.get("urgency", "")).lower())}</span>'
+        f'<span class="incoming-context-who">{esc(active.get("who", ""))}</span>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    st.button(
+        "← Volver a la bandeja",
+        key="back_inbox",
+        on_click=_back_to_inbox,
+        type="tertiary",
+    )
+
+
 def _render_input_slab() -> None:
     provider_name = st.session_state.get("provider", "mock")
     model = st.session_state.get("model", "")
@@ -374,6 +566,8 @@ def _render_input_slab() -> None:
     sample = SAMPLE_REPORTS.get(str(pending))
     if sample:
         st.session_state["report_text"] = sample["text"]
+
+    _render_incoming_context()
 
     with st.container(key="entrada-slab"):
         head_left, head_right = st.columns([4, 2], vertical_alignment="center")
@@ -418,12 +612,13 @@ def _render_input_slab() -> None:
 
         if triage_clicked:
             if not st.session_state.get("report_text", "").strip():
+                hint = (
+                    "Elige un reporte de la bandeja o pega el texto antes de triar."
+                    if inbox.is_enabled()
+                    else "Elige un ejemplo o pega el texto antes de triar."
+                )
                 st.markdown(
-                    notice(
-                        "info",
-                        "Falta el reporte",
-                        "Elige un ejemplo o pega el texto antes de triar.",
-                    ),
+                    notice("info", "Falta el reporte", hint),
                     unsafe_allow_html=True,
                 )
             else:
@@ -466,50 +661,51 @@ def _render_input_slab() -> None:
                             unsafe_allow_html=True,
                         )
 
-    st.markdown(
-        '<div class="samples-head">'
-        '<div class="section-label">Reportes de ejemplo</div>'
-        '<span class="samples-hint">Cárgalos y edítalos antes de triar</span>'
-        "</div>",
-        unsafe_allow_html=True,
-    )
-    columns = st.columns(len(SAMPLE_ORDER), gap="medium")
-    for index, key in enumerate(SAMPLE_ORDER):
-        item = SAMPLE_REPORTS[key]
-        with columns[index]:
-            with st.container(key=f"sample-card-{key}"):
-                st.markdown(
-                    '<div class="sample-top">'
-                    f'<span class="sample-num">0{index + 1}</span>'
-                    f'<span class="sample-tag">{esc(item["tag"])}</span>'
-                    "</div>"
-                    f'<h3>{esc(item["title"])}</h3>'
-                    f'<p>{esc(item["body"])}</p>',
-                    unsafe_allow_html=True,
-                )
-                st.button(
-                    "Cargar reporte",
-                    key=f"sample-btn-{key}",
-                    on_click=_queue_sample,
-                    args=(key,),
-                    width="stretch",
-                )
-
 
 def render_desk() -> None:
     redact_pii = bool(st.session_state.get("redact_pii", True))
     store_raw_text = bool(st.session_state.get("store_raw", False))
     run = st.session_state.get("last_run")
 
-    if run is None:
-        title = "¿Qué llegó hoy?"
+    open_error: str | None = None
+    pending_id = st.session_state.pop("_pending_incoming_id", None)
+    if pending_id and run is None:
+        try:
+            report = inbox.get_report(str(pending_id))
+            if report is None:
+                open_error = "El reporte ya no está en la bandeja."
+            else:
+                st.session_state["active_incoming_id"] = report.id
+                st.session_state["active_incoming"] = report.as_dict()
+                st.session_state["report_text"] = inbox.compose_report(report)
+                if report.status != "en_triage":
+                    inbox.mark_status(report.id, "en_triage")
+        except (inbox.InboxError, ValueError) as exc:
+            open_error = str(exc)
+
+    active = st.session_state.get("active_incoming") or {}
+    if run is None and active:
+        title = "Reporte en triage"
         deck = (
-            "Pega el reporte tal como llegó. La app tacha correos, RUT, "
-            "teléfonos, IPs y secretos antes de llamar al modelo, y devuelve "
-            "una ficha revisable."
+            f"Reporte {active.get('folio', '')} de "
+            f"{active.get('area', 'sin área')}. Revisa el texto redactado y "
+            "presiona Triar cuando esté listo."
         )
         meta = [
-            ("Entrada", "Reporte sin procesar"),
+            ("Bandeja", str(active.get("folio", ""))),
+            ("Área", str(active.get("area", ""))),
+            ("Urgencia", str(active.get("urgency", ""))),
+            ("PII", "Redactada"),
+        ]
+    elif run is None:
+        title = "¿Qué llegó hoy?"
+        deck = (
+            "Los reportes del equipo llegan a la bandeja. La app tacha "
+            "correos, RUT, teléfonos, IPs y secretos antes de llamar al "
+            "modelo, y devuelve una ficha revisable."
+        )
+        meta = [
+            ("Entrada", "Bandeja compartida"),
             ("PII", "Se redacta" if redact_pii else "Sin redactar"),
             ("Salida", "Ficha y respuesta"),
             ("Decisión", "Humana"),
@@ -528,6 +724,12 @@ def render_desk() -> None:
 
     st.markdown(page_head(title, deck, meta), unsafe_allow_html=True)
 
+    if open_error:
+        st.markdown(
+            notice("error", "No se pudo abrir el reporte", esc(open_error)),
+            unsafe_allow_html=True,
+        )
+
     if st.session_state.get("open_ticket_error"):
         st.markdown(
             notice(
@@ -539,6 +741,8 @@ def render_desk() -> None:
         )
 
     if run is None:
+        if not active:
+            _render_inbox()
         _render_input_slab()
         return
 
@@ -611,7 +815,31 @@ def render_desk() -> None:
                     cost_usd=run.cost_usd,
                     raw_text=run.original_text if store_raw_text else None,
                 )
-                st.success(f"Ficha #{ticket_id:03d} guardada en la cola.")
+                active_id = st.session_state.get("active_incoming_id")
+                if active_id:
+                    try:
+                        inbox.mark_status(
+                            str(active_id),
+                            "triado",
+                            triaged_ticket_id=ticket_id,
+                        )
+                    except inbox.InboxError as exc:
+                        st.markdown(
+                            notice(
+                                "warn",
+                                "Ficha guardada, bandeja sin actualizar",
+                                esc(str(exc)),
+                            ),
+                            unsafe_allow_html=True,
+                        )
+                    st.session_state.pop("active_incoming_id", None)
+                    st.session_state.pop("active_incoming", None)
+                flash(
+                    f"Ficha #{ticket_id:03d} guardada en la cola.",
+                    kind="ok",
+                    title="Ficha guardada",
+                )
+                st.rerun()
 
             st.button(
                 "Empezar otra ficha",

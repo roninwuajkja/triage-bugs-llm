@@ -228,7 +228,7 @@ flowchart LR
 - Código fuente en `triage-bugs-llm/`.
 - Prompt versionado en `prompts/triage_v1.md`.
 - 30 casos etiquetados en `data/seed_tickets.jsonl`.
-- Tests: `python -m pytest -q` → **39 passed**.
+- Tests: `python -m pytest -q` → **42 passed**.
 - Evaluación: `python -m eval.run_eval --provider mock --model mock`.
 - Prueba real: un caso con `gemini-3.1-flash-lite` y otro con `qwen/qwen3.8-27b` → 100% en categoría, severidad y componente, 0 errores.
 - Corrida completa de 30 casos con Gemini 3.1 Flash Lite: 83,3% categoría, 76,7% severidad, 93,3% componente, 56,7% exacto, 0 errores, 2107 ms promedio.

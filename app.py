@@ -19,7 +19,9 @@ from triage.providers import (
     test_connection,
 )
 from triage.storage import init_db
+from ui.auth import require_admin
 from ui.chrome import render_sidebar
+from ui.secrets import load_secrets_into_env
 from ui.state import init_state, pop_flash
 from ui.theme import esc, inject_css, notice
 from ui.views import render_calibration, render_desk, render_guide, render_queue
@@ -47,9 +49,14 @@ def _load_env_once() -> bool:
 
 
 _load_env_once()
+load_secrets_into_env()
 init_db()
-init_state()
 inject_css()
+
+if not require_admin():
+    st.stop()
+
+init_state()
 
 
 def _sync_dialog_model() -> None:

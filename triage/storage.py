@@ -19,9 +19,13 @@ from .taxonomy import STATUSES
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "triage.db"
 
 
-def _db_path() -> Path:
+def database_path() -> Path:
     raw = os.getenv("TRIAGE_DB", "").strip()
     return Path(raw) if raw else DEFAULT_DB_PATH
+
+
+def _db_path() -> Path:
+    return database_path()
 
 
 def _connect() -> sqlite3.Connection:
