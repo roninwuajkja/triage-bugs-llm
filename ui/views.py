@@ -14,13 +14,7 @@ from triage import inbox
 from triage.chat import ask_followup
 from triage.evaluation import evaluate, load_cases, load_saved_reports, save_report
 from triage.providers import PROVIDERS
-from triage.storage import (
-    clear_tickets,
-    get_ticket,
-    list_tickets,
-    save_ticket,
-    update_status,
-)
+from triage.storage import get_ticket, list_tickets, save_ticket, update_status
 from triage.taxonomy import (
     CATEGORY_LABELS,
     COMPONENT_LABELS,
@@ -950,46 +944,6 @@ def render_queue() -> None:
             ),
             unsafe_allow_html=True,
         )
-
-    with st.expander("Mantenimiento"):
-        token = st.text_input(
-            "Token de limpieza",
-            type="password",
-            key="clear_queue_token",
-        )
-        if token == "limpiar-cola-7f3a91":
-            st.markdown(
-                notice(
-                    "warn",
-                    "Acción destructiva",
-                    "Borra todas las fichas guardadas. No toca la bandeja de "
-                    "reportes.",
-                ),
-                unsafe_allow_html=True,
-            )
-            if st.button(
-                "Borrar todas las fichas",
-                key="clear_queue_button",
-                width="content",
-            ):
-                deleted = clear_tickets()
-                for key in (
-                    "detail_ticket",
-                    "last_run",
-                    "run_token",
-                    "saved_run_token",
-                    "saved_ticket_id",
-                    "active_incoming",
-                    "active_incoming_id",
-                    "clear_queue_token",
-                ):
-                    st.session_state.pop(key, None)
-                flash(
-                    f"Se borraron {deleted} fichas de la cola.",
-                    kind="ok",
-                    title="Cola limpia",
-                )
-                st.rerun()
 
     if not tickets:
         with st.container(key="queue-empty"):
