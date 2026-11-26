@@ -8,6 +8,8 @@
 - **Material visual:** una sola infografía.
 - **Demo pública:** https://triage-bugs-llm.streamlit.app
 - **Formulario de envío:** https://triage-reportar.streamlit.app
+- **Acceso:** la mesa usa `APP_PASSWORD` en Streamlit Secrets. La contraseña
+  se comparte fuera del repositorio.
 
 ## Qué incluye la carpeta
 
