@@ -1238,8 +1238,15 @@ div[role="checkbox"]:focus-visible,
 
 [class*="st-key-ficha-acciones"] {
   border-top: 1px solid var(--line);
-  padding-top: 0.9rem;
-  margin-top: 0.9rem;
+  padding-top: 0.55rem;
+  margin-top: 0;
+  gap: 0.5rem !important;
+}
+
+[class*="st-key-ficha-detalles"],
+[class*="st-key-queue-detalles"],
+[class*="st-key-queue-acciones"] {
+  gap: 0.5rem !important;
 }
 
 [class*="st-key-respuesta-sugerida"] {

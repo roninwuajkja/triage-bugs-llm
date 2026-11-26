@@ -780,17 +780,18 @@ def render_desk() -> None:
 
         st.markdown(ficha_html(run.result), unsafe_allow_html=True)
 
-        with st.expander("Detalles de la ejecución"):
-            st.markdown(_run_meta(run), unsafe_allow_html=True)
+        with st.container(key="ficha-detalles"):
+            with st.expander("Detalles de la ejecución"):
+                st.markdown(_run_meta(run), unsafe_allow_html=True)
 
-        with st.expander("Reporte redactado"):
-            st.code(run.redacted_text, language="text")
+            with st.expander("Reporte redactado"):
+                st.code(run.redacted_text, language="text")
 
-        with st.expander("Razonamiento del modelo"):
-            st.write(run.result.rationale)
+            with st.expander("Razonamiento del modelo"):
+                st.write(run.result.rationale)
 
-        with st.expander("JSON validado"):
-            st.json(run.result.model_dump())
+            with st.expander("JSON validado"):
+                st.json(run.result.model_dump())
 
     with right:
         st.markdown(section_label("Respuesta sugerida"), unsafe_allow_html=True)
@@ -989,75 +990,77 @@ def render_queue() -> None:
         )
         st.markdown(queue_meta_line(ticket), unsafe_allow_html=True)
 
-        with st.expander("Reporte redactado"):
-            st.code(str(ticket.get("redacted_text", "")), language="text")
+        with st.container(key="queue-detalles"):
+            with st.expander("Reporte redactado"):
+                st.code(str(ticket.get("redacted_text", "")), language="text")
 
-        if ticket.get("raw_text"):
-            with st.expander("Texto original (guardado con consentimiento)"):
+            if ticket.get("raw_text"):
+                with st.expander("Texto original (guardado con consentimiento)"):
+                    st.markdown(
+                        notice(
+                            "warn",
+                            "Datos personales",
+                            "Este texto puede contener datos personales sin redactar.",
+                        ),
+                        unsafe_allow_html=True,
+                    )
+                    st.code(str(ticket["raw_text"]), language="text")
+
+            with st.expander("Detalles de la ejecución"):
                 st.markdown(
-                    notice(
-                        "warn",
-                        "Datos personales",
-                        "Este texto puede contener datos personales sin redactar.",
+                    _meta_tags(
+                        [
+                            (
+                                "Proveedor",
+                                f"{ticket.get('provider', '')} / {ticket.get('model', '')}",
+                            ),
+                            ("Latencia", fmt_ms(float(ticket.get("latency_ms", 0) or 0))),
+                            (
+                                "Tokens",
+                                f"{fmt_int(float(ticket.get('prompt_tokens', 0) or 0))} + "
+                                f"{fmt_int(float(ticket.get('completion_tokens', 0) or 0))}",
+                            ),
+                            ("Costo", f"USD {fmt_usd(float(ticket.get('cost_usd', 0) or 0))}"),
+                        ]
                     ),
                     unsafe_allow_html=True,
                 )
-                st.code(str(ticket["raw_text"]), language="text")
 
-        with st.expander("Detalles de la ejecución"):
-            st.markdown(
-                _meta_tags(
-                    [
-                        (
-                            "Proveedor",
-                            f"{ticket.get('provider', '')} / {ticket.get('model', '')}",
-                        ),
-                        ("Latencia", fmt_ms(float(ticket.get("latency_ms", 0) or 0))),
-                        (
-                            "Tokens",
-                            f"{fmt_int(float(ticket.get('prompt_tokens', 0) or 0))} + "
-                            f"{fmt_int(float(ticket.get('completion_tokens', 0) or 0))}",
-                        ),
-                        ("Costo", f"USD {fmt_usd(float(ticket.get('cost_usd', 0) or 0))}"),
-                    ]
-                ),
-                unsafe_allow_html=True,
+            with st.expander("Resultado JSON"):
+                st.json(result)
+
+        with st.container(key="queue-acciones"):
+            st.markdown(section_label("Estado y acciones"), unsafe_allow_html=True)
+            status_flash = st.session_state.pop("_status_flash", None)
+            if status_flash:
+                st.markdown(
+                    notice("ok", "Estado actualizado", esc(status_flash)),
+                    unsafe_allow_html=True,
+                )
+            current_status = status if status in STATUSES else "nuevo"
+            new_status = st.selectbox(
+                "Estado de la ficha",
+                options=STATUSES,
+                index=STATUSES.index(current_status),
+                format_func=lambda value: STATUS_LABELS[value],
+                key=f"status_{ticket['id']}",
+            )
+            st.button(
+                "Guardar estado",
+                key=f"save_status_{ticket['id']}",
+                width="stretch",
+                on_click=lambda: _save_status(int(ticket["id"]), new_status),
             )
 
-        with st.expander("Resultado JSON"):
-            st.json(result)
-
-        st.markdown(section_label("Estado y acciones"), unsafe_allow_html=True)
-        status_flash = st.session_state.pop("_status_flash", None)
-        if status_flash:
-            st.markdown(
-                notice("ok", "Estado actualizado", esc(status_flash)),
-                unsafe_allow_html=True,
+            st.button(
+                "Abrir en la mesa",
+                type="primary",
+                on_click=open_ticket,
+                args=(ticket,),
+                key=f"open_{ticket['id']}",
+                width="stretch",
+                help="Carga esta ficha en la Mesa para revisarla o seguir conversando.",
             )
-        current_status = status if status in STATUSES else "nuevo"
-        new_status = st.selectbox(
-            "Estado de la ficha",
-            options=STATUSES,
-            index=STATUSES.index(current_status),
-            format_func=lambda value: STATUS_LABELS[value],
-            key=f"status_{ticket['id']}",
-        )
-        st.button(
-            "Guardar estado",
-            key=f"save_status_{ticket['id']}",
-            width="stretch",
-            on_click=lambda: _save_status(int(ticket["id"]), new_status),
-        )
-
-        st.button(
-            "Abrir en la mesa",
-            type="primary",
-            on_click=open_ticket,
-            args=(ticket,),
-            key=f"open_{ticket['id']}",
-            width="stretch",
-            help="Carga esta ficha en la Mesa para revisarla o seguir conversando.",
-        )
 
 
 def _save_status(ticket_id: int, status: str) -> None:
